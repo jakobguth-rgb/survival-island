@@ -385,6 +385,108 @@ body.touch #btnMenu kbd{display:none}
 /* Ruhige Darstellung */
 body.calm #modalBack,body.calm #modal,body.calm #title,body.calm #title .tcard,body.calm .toast,body.calm #tut,body.calm .turn,body.calm .fadein,body.calm #tasks.flash{animation:none!important}
 body.calm .btn,body.calm .mbtn,body.calm .mitem{transition:none!important}
+/* ===== 2.2 Startmenü modern (Hintergrund + Palme unverändert) ===== */
+#title{align-items:center}
+#title .tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(24px,5vw,64px);align-items:center;width:min(1000px,100%);zoom:var(--fz)}
+#title .thero{text-align:left;color:#fff;padding-left:clamp(0px,2vw,24px);animation:tUp .6s var(--ease) both}
+#title .tlogoWrap{position:relative;display:inline-block;width:112px;height:112px}
+#title .tlogoWrap::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,rgba(79,195,161,.38),rgba(79,195,161,0) 68%);animation:tGlow 4s ease-in-out infinite}
+#title .tlogo{position:relative;width:112px;height:112px;animation:tFloat 5s ease-in-out infinite;transform-origin:50% 90%}
+#title .teyebrow{display:inline-flex;align-items:center;gap:8px;margin:14px 0 8px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#bff3e3;background:rgba(79,195,161,.14);border:1px solid rgba(79,195,161,.35)}
+#title .teyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(79,195,161,.7);animation:tPing 2s ease-out infinite}
+#title h1{margin:0;font-size:clamp(42px,6.4vw,72px);line-height:.98;font-weight:900;letter-spacing:-.025em;background:linear-gradient(180deg,#fff 30%,#bdf5e2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
+#title .tsub{margin:14px 0 0;max-width:420px;font-size:16px;line-height:1.45;color:#d3e0ea;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#title .tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#title .tchips span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:#e3edf4;background:rgba(10,20,28,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#title .tchips img{width:16px;height:16px}
+#title .tmenu{position:relative;padding:20px;border-radius:24px;text-align:left;background:linear-gradient(160deg,rgba(30,52,70,.72),rgba(12,24,34,.78));border:1px solid rgba(255,255,255,.13);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);animation:tUp .6s .08s var(--ease) both}
+#title .tlabel{margin:2px 2px 10px;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#title .tmenu .explain{margin:0 0 12px;font-size:13.5px}
+#title button{font:inherit;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#title button:focus{outline:none}
+#title button:focus-visible{outline:2px solid #bff3e3;outline-offset:3px}
+/* Hauptknopf */
+#title .tbig{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:none;border-radius:18px;text-align:left;color:#062019;background:linear-gradient(135deg,#6fe0bd,#3fb791);box-shadow:0 10px 26px rgba(63,183,145,.35),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.14);transition:transform .18s var(--ease),box-shadow .18s,filter .18s;animation:tUp .5s var(--ease) both;animation-delay:calc(.14s + var(--i,0)*.05s)}
+#title .tbig::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);transition:left .6s var(--ease)}
+#title .tbig:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(63,183,145,.45),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.14)}
+#title .tbig:hover::after{left:120%}
+#title .tbig:active{transform:translateY(1px) scale(.985);filter:brightness(.97)}
+#title .tbig .tic{flex:0 0 54px;width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+#title .tbig .tic img{width:34px;height:34px}
+#title .tbig b{display:block;font-size:21px;font-weight:900;letter-spacing:-.01em}
+#title .tbig small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#14493a}
+#title .tbig .tgo{margin-left:auto;flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#0b2a21;color:#7ff0c9;font-size:18px;font-weight:900;transition:transform .2s var(--ease)}
+#title .tbig:hover .tgo{transform:translateX(3px)}
+#title .tprog{display:block;margin-top:8px;height:6px;border-radius:6px;background:rgba(6,32,25,.22);overflow:hidden}
+#title .tprog i{display:block;height:100%;border-radius:6px;background:#0b2a21}
+#title .ttxt{flex:1 1 auto;min-width:0}
+/* Kacheln */
+#title .ttiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#title .ttile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:104px;padding:13px 14px;border-radius:16px;text-align:left;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);transition:transform .18s var(--ease),background .18s,border-color .18s,box-shadow .18s;animation:tUp .5s var(--ease) both;animation-delay:calc(.14s + var(--i,0)*.05s)}
+#title .ttile:hover{transform:translateY(-3px);background:rgba(255,255,255,.1);border-color:rgba(127,240,201,.45);box-shadow:0 10px 22px rgba(0,0,0,.3)}
+#title .ttile:active{transform:translateY(0) scale(.97);background:rgba(255,255,255,.13)}
+#title .ttile .tic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);transition:transform .25s var(--ease)}
+#title .ttile:hover .tic{transform:rotate(-6deg) scale(1.08)}
+#title .ttile .tic img{width:26px;height:26px}
+#title .ttile b{font-size:15.5px;font-weight:800;line-height:1.15}
+#title .ttile small{display:block;margin-top:3px;font-size:12px;line-height:1.3;color:var(--muted);font-weight:500}
+#title .ttile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0}
+/* Leiste unten */
+#title .tbar{display:flex;gap:8px;margin-top:12px}
+#title .tpill{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:700;background:transparent;border:1px solid rgba(255,255,255,.12);transition:background .18s,border-color .18s,transform .15s;animation:tUp .5s var(--ease) both;animation-delay:calc(.14s + var(--i,0)*.05s)}
+#title .tpill img{width:20px;height:20px}
+#title .tpill:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25)}
+#title .tpill:active{transform:scale(.96)}
+#title .vtag{margin-top:14px;text-align:left;color:#9fb3c2;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#title .tmenu .vtag{display:none}
+@keyframes tUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes tFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes tGlow{0%,100%{opacity:.7;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes tPing{0%{box-shadow:0 0 0 0 rgba(79,195,161,.7)}80%,100%{box-shadow:0 0 0 8px rgba(79,195,161,0)}}
+/* schmal: untereinander */
+@media (max-width:820px){
+  #title{align-items:flex-start}
+  #title .tgrid{grid-template-columns:1fr;gap:18px;width:min(460px,100%);margin:auto}
+  #title .thero{text-align:center;padding-top:14px}
+  #title .tlogoWrap,#title .tlogo{width:84px;height:84px}
+  #title .teyebrow{margin-top:8px}
+  #title h1{font-size:clamp(38px,11vw,52px)}
+  #title .tsub{margin:10px auto 0;font-size:15px}
+  #title .tchips{justify-content:center;margin-top:12px}
+  #title .thero .vtag{display:none}
+  #title .tmenu .vtag{display:block;text-align:center;margin-top:12px}
+  #title .tmenu{padding:16px}
+}
+@media (max-width:440px){
+  #title .tchips span{padding:5px 9px;font-size:12px}
+  #title .tchips span:nth-child(3){display:none}
+}
+@media (max-width:380px){
+  #title .tchips{display:none}
+  #title .ttile{min-height:92px;padding:11px 12px}
+  #title .tbig b{font-size:19px}
+}
+@media (max-height:620px) and (min-width:821px){#title .tchips{display:none}#title .tlogoWrap,#title .tlogo{width:80px;height:80px}}
+@media (max-height:520px){
+  #title{align-items:flex-start;padding:10px}
+  #title .tgrid{margin:auto}
+  #title .tchips,#title .tsub{display:none}
+  #title .tlogoWrap,#title .tlogo{width:60px;height:60px}
+  #title h1{font-size:clamp(32px,5vw,44px)}
+  #title .teyebrow{margin:6px 0}
+  #title .tmenu{padding:12px}
+  #title .tlabel{display:none}
+  #title .tbig{padding:10px 14px}
+  #title .tbig .tic{flex-basis:42px;width:42px;height:42px}
+  #title .ttiles{gap:8px;margin-top:8px}
+  #title .ttile{flex-direction:row;align-items:center;min-height:0;padding:9px 11px}
+  #title .ttile small{display:none}
+  #title .tbar{margin-top:8px}
+  #title .tpill{padding:8px}
+}
+body.calm #title .thero,body.calm #title .tmenu,body.calm #title .tbig,body.calm #title .ttile,body.calm #title .tpill,body.calm #title .tlogo,body.calm #title .tlogoWrap::before,body.calm #title .teyebrow i{animation:none!important}
+body.calm #title button,body.calm #title .tic{transition:none!important}
+@media (prefers-reduced-motion:reduce){#title *,#title *::before,#title *::after{animation:none!important;transition:none!important}}
 </style>
 <!-- Web-App-Angaben (vom Paket-Skript eingefügt, das Spiel selbst bleibt unverändert) -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -4664,7 +4766,7 @@ function frame(now) {
      SI_SAVE.version             Spielversion
    Alles, was direkt in S liegt, wird ohnehin mitgespeichert.
    ===================================================================== */
-const GAME_VERSION = '2.1.1';
+const GAME_VERSION = '2.2.0';
 const SAVE_KEY = 'si_save', BAK_KEY = 'si_save_bak', SAVE_FMT = 1, SET_KEY = 'si_settings', AUTOSAVE_SEC = 5;
 const SETTINGS = { sound: true, font: 1, calm: false };
 let saveExt = {}, saveBroken = false, saveFailed = false, autosaveT = 0, saveRestoredBak = false;
@@ -4916,23 +5018,42 @@ function showStart() {
   let el = $('title'); if (!el) { el = document.createElement('div'); el.id = 'title'; document.body.appendChild(el); }
   const d = readSave();
   document.body.classList.add('inTitle'); el.classList.remove('hidden');
-  const item = (ic, t, sub, fn, cls = '') => `<button class="mitem ${cls}" onclick="${fn}">${ico(ic)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
-  el.innerHTML = `<div class="tcard panel">
-    <img class="tlogo" src="${iconURL('palm', 128)}" alt="">
-    <h1>Survival Island</h1><p class="tsub">Ein Lernspiel über abiotische und biotische Umweltfaktoren</p>
-    ${saveBroken ? `<div class="explain" style="border-left-color:var(--warn);text-align:left;font-size:13.5px">Der gespeicherte Spielstand war beschädigt und konnte nicht geladen werden. Hast du ihn als Datei gesichert? Dann lade ihn unter <b>Spielstand sichern / laden</b>.</div>` : ''}
-    ${saveRestoredBak ? `<div class="explain" style="border-left-color:var(--warn);text-align:left;font-size:13.5px">Der letzte Spielstand war beschädigt. Die Sicherungskopie vom Tagesbeginn wurde wiederhergestellt.</div>` : ''}
-    ${storeNote()}
-    <div class="mlist">
-      ${d ? item(d.finished ? 'medalGold' : 'player', d.finished ? 'Ergebnis ansehen' : (d.atDayStart ? 'Fortsetzen (Tag neu beginnen)' : 'Fortsetzen'), saveSummary(d), 'continueGame()', 'pri') : ''}
-      ${item('palm', 'Neues Spiel', d && !d.finished ? 'Ganz von vorne an Tag 1 – mit Rückfrage' : 'Direkt los – nach dem Schiffbruch geht es auf die Insel', 'newGameConfirm()', d ? '' : 'pri')}
-      ${item('book', 'Spielstand sichern / laden', d ? 'Als Datei sichern oder gesicherte Datei öffnen' : 'Gesicherte Spielstand-Datei öffnen', 'showSaveIO()')}
-      ${item('dodge', 'Tutorial', d && !d.finished ? 'Steuerung Schritt für Schritt üben – in deinem gespeicherten Spiel' : 'Neues Spiel mit Schritt-für-Schritt-Anleitung zur Steuerung', 'tutorialFromMenu()')}
-      ${item('help', 'Anleitung', 'Ziel, Lebensanzeigen und Steuerung', 'showGuide()')}
-      ${item('kit', 'Einstellungen', 'Ton, Schriftgröße, ruhige Darstellung', 'showSettings()')}
-      ${typeof window.showSceneGallery === 'function' ? item('eye', 'Zwischenszenen', 'Bereits gesehene Szenen noch einmal ansehen', 'showSceneGallery()') : ''}
+  let n = 0;
+  const big = (ic, t, sub, fn, prog) => `<button class="tbig pri" style="--i:${n++}" onclick="${fn}"><span class="tic">${ico(ic)}</span><span class="ttxt"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}${prog != null ? `<span class="tprog"><i style="width:${Math.round(prog * 100)}%"></i></span>` : ''}</span><span class="tgo">›</span></button>`;
+  const tile = (ic, t, sub, fn, cls = '') => `<button class="ttile ${cls}" style="--i:${n++}" onclick="${fn}"><span class="tic">${ico(ic)}</span><span>${`<b>${t}</b>`}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+  const pill = (ic, t, fn) => `<button class="tpill" style="--i:${n++}" onclick="${fn}">${ico(ic)}<span>${t}</span></button>`;
+  const open = d && !d.finished, scenes = typeof window.showSceneGallery === 'function';
+  const prog = d && d.S ? clamp((Math.min(d.S.stage, TOTAL_STAGES) - 1) / TOTAL_STAGES, 0.04, 1) : null;
+  const primary = d
+    ? big(d.finished ? 'medalGold' : 'player', d.finished ? 'Ergebnis ansehen' : (d.atDayStart ? 'Fortsetzen (Tag neu beginnen)' : 'Fortsetzen'), saveSummary(d), 'continueGame()', d.finished ? null : prog)
+    : big('palm', 'Neues Spiel', 'Direkt los – nach dem Schiffbruch geht es auf die Insel', 'newGameConfirm()');
+  const tiles = [
+    d ? tile('palm', 'Neues Spiel', open ? 'Ganz von vorne – mit Rückfrage' : 'Noch einmal von Tag 1', 'newGameConfirm()') : '',
+    tile('dodge', 'Tutorial', open ? 'Steuerung üben – im gespeicherten Spiel' : 'Steuerung Schritt für Schritt', 'tutorialFromMenu()'),
+    tile('book', 'Spielstand sichern / laden', d ? 'Als Datei – z. B. für ein anderes Gerät' : 'Gesicherte Datei öffnen', 'showSaveIO()'),
+    scenes ? tile('eye', 'Zwischenszenen', 'Gesehene Szenen ansehen', 'showSceneGallery()') : ''
+  ].filter(Boolean);
+  if (tiles.length % 2) tiles[tiles.length - 1] = tiles[tiles.length - 1].replace('class="ttile ', 'class="ttile wide ');
+  const vtag = `<div class="vtag">Version ${GAME_VERSION} · Biologie Oberstufe · Ökologie</div>`;
+  el.innerHTML = `<div class="tgrid">
+    <div class="thero">
+      <span class="tlogoWrap"><img class="tlogo" src="${iconURL('palm', 128)}" alt=""></span><br>
+      <span class="teyebrow"><i></i>Lernspiel · Ökologie</span>
+      <h1>Survival Island</h1>
+      <p class="tsub">Ein Lernspiel über abiotische und biotische Umweltfaktoren. Überlebe auf der Insel, miss, beobachte – und werde gerettet.</p>
+      <div class="tchips"><span>${ico('thermo')}Abiotisch</span><span>${ico('frog')}Biotisch</span><span>${ico('measure')}Messen &amp; forschen</span></div>
+      ${vtag}
     </div>
-    <div class="vtag">Version ${GAME_VERSION} · Biologie Oberstufe · Ökologie</div></div>`;
+    <div class="tmenu">
+      ${saveBroken ? `<div class="explain" style="border-left-color:var(--warn);text-align:left">Der gespeicherte Spielstand war beschädigt und konnte nicht geladen werden. Hast du ihn als Datei gesichert? Dann lade ihn unter <b>Spielstand sichern / laden</b>.</div>` : ''}
+      ${saveRestoredBak ? `<div class="explain" style="border-left-color:var(--warn);text-align:left">Der letzte Spielstand war beschädigt. Die Sicherungskopie vom Tagesbeginn wurde wiederhergestellt.</div>` : ''}
+      ${storeNote()}
+      <div class="tlabel">${d ? (d.finished ? 'Dein Ergebnis' : 'Weiter geht’s') : 'Los geht’s'}</div>
+      ${primary}
+      <div class="ttiles">${tiles.join('')}</div>
+      <div class="tbar">${pill('help', 'Anleitung', 'showGuide()')}${pill('kit', 'Einstellungen', 'showSettings()')}</div>
+      ${vtag}
+    </div></div>`;
 }
 function hideTitle() { const el = $('title'); if (el) el.classList.add('hidden'); document.body.classList.remove('inTitle'); layoutPanels(); }
 const titleOpen = () => document.body.classList.contains('inTitle');
@@ -4992,7 +5113,8 @@ function showPauseMenu() {
   window.addEventListener('pagehide', () => { if (S && S.running && !S.over) writeSave(); });
   window.addEventListener('keydown', e => {             // Startbildschirm: Enter = erste Wahl
     if (!titleOpen() || modalOpen() || e.code !== 'Enter') return;
-    const b = document.querySelector('#title .mitem.pri'); if (b) b.click();
+    const f = document.activeElement; if (f && f.closest && f.closest('#title button')) return;   // Fokus per Tab: Knopf selbst auslösen lassen
+    const b = document.querySelector('#title .pri'); if (b) { e.preventDefault(); b.click(); }
   }, true);                                            // capture: läuft vor dem Fenster-Handler, damit Enter in einem Dialog nicht zusätzlich „Fortsetzen“ auslöst
 })();
 
