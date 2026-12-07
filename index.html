@@ -4766,7 +4766,7 @@ function frame(now) {
      SI_SAVE.version             Spielversion
    Alles, was direkt in S liegt, wird ohnehin mitgespeichert.
    ===================================================================== */
-const GAME_VERSION = '2.2.0';
+const GAME_VERSION = '2.2.1';
 const SAVE_KEY = 'si_save', BAK_KEY = 'si_save_bak', SAVE_FMT = 1, SET_KEY = 'si_settings', AUTOSAVE_SEC = 5;
 const SETTINGS = { sound: true, font: 1, calm: false };
 let saveExt = {}, saveBroken = false, saveFailed = false, autosaveT = 0, saveRestoredBak = false;
@@ -5077,6 +5077,7 @@ function showPauseMenu() {
     <div class="mlist" style="min-width:min(380px,80vw)">
       ${item('player', 'Weiterspielen', 'closeModal()', 'pri')}
       ${item('help', 'Hilfe & Steuerung', 'showHelp()')}
+      ${typeof window.showMessages === 'function' ? item('book', 'Meldungen nachlesen', "showMessages('pause')") : ''}
       ${item('dodge', 'Tutorial', 'closeModal();tutStart()')}
       ${item('kit', 'Einstellungen', "showSettings('pause')")}
       ${rep ? item('book', 'Abschlussbericht', 'showReport()') : ''}
@@ -6530,5 +6531,147 @@ body.calm .slot.gain{animation:slotGainCalm .8s ease-out}
 </script>
 <!-- ===== Ende 14 ANIMATIONEN ===== -->
 
+<style id="msgCSS">
+/* ===== 15 MELDUNGEN (2.2.1): kompakt, höchstens 2 sichtbar, zusammengefasst, nachlesbar ===== */
+#toasts{gap:5px;width:min(440px,calc(100vw - 24px))}
+#toasts .toast{pointer-events:auto;cursor:pointer;width:100%;max-width:none;box-sizing:border-box;padding:5px 10px 5px 8px;font-size:13px;line-height:1.3;gap:8px;border-left-width:4px;border-radius:12px;background:rgba(24,40,54,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
+#toasts .toast img{width:20px;height:20px;flex:0 0 20px}
+#toasts .toast .tx{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#toasts .toast .tx br{display:none}
+#toasts .toast .cnt{flex:0 0 auto;font-size:11px;font-weight:800;padding:1px 6px;border-radius:9px;background:rgba(255,255,255,.12)}
+#toasts .toast.learn{background:linear-gradient(90deg,rgba(58,52,23,.94),rgba(31,45,56,.92) 75%)}
+#toasts .toast.out{opacity:0;transform:translateY(-6px) scale(.97)}
+#toasts .toast.bump{animation:msgBump .35s ease-out}
+@keyframes msgBump{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+#mapbox .logbtn{position:absolute;top:6px;padding:2px 6px;font-size:11.5px;gap:4px;flex:0 0 auto}
+#mapbox .logbtn img{width:14px;height:14px}
+#mapbox .logbtn .badge{min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#ff6b6b;color:#fff;font-size:10.5px;font-weight:800;text-align:center;padding:0 4px;box-sizing:border-box}
+#mapbox .logbtn .badge:empty{display:none}
+#msgList{display:flex;flex-direction:column;gap:6px;max-height:min(60vh,520px);overflow-y:auto;min-width:min(520px,80vw);margin-top:6px;padding-right:4px}
+#msgList .mrowi{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--panel-2);border-left:4px solid var(--accent);font-size:14px}
+#msgList .mrowi.warn{border-left-color:var(--warn)} #msgList .mrowi.good{border-left-color:var(--good)} #msgList .mrowi.bad{border-left-color:var(--bad)}
+#msgList .mrowi.unread{box-shadow:inset 0 0 0 1px rgba(255,209,102,.5)}
+#msgList .mrowi img{width:22px;height:22px;flex:0 0 22px}
+#msgList .mrowi time{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+#msgFilter{margin-top:4px}
+@media (max-width:640px){#toasts{width:calc(100vw - 16px)}#toasts .toast{font-size:12.5px;padding:4px 8px}#toasts .toast .tx{-webkit-line-clamp:1}}
+body.calm #toasts .toast{transition:none;animation:none!important}
+</style>
+<script id="msgJS">
+/* =====================================================================
+   15 MELDUNGEN (2.2.1)
+   Ersetzt toast(): höchstens 2 Meldungen gleichzeitig, kurz und einzeilig.
+   Feldbuch-Einträge und Fachbegriffe werden zu EINER Meldung mit Zähler
+   zusammengefasst, gleiche Meldungen bekommen „×2“. Alles landet in der
+   Meldungsliste (Knopf über der Karte, Taste N, Pausenmenü) – auch im Spielstand.
+   ===================================================================== */
+(() => {
+  const MAX_VIS = 2, LOG_MAX = 80;
+  let LOG = [], unread = 0;
+  const box = () => document.getElementById('toasts');
+  const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+  const firstPart = h => String(h).split(/<br\s*\/?>/i)[0];
+  const stamp = () => (window.S && S.day ? `Tag ${S.day} · ${timeStr()} Uhr` : '');
+  const save = () => { try { SI_SAVE.set('meldungen', LOG.slice(-LOG_MAX)); } catch (e) {} };
+  const badge = () => { const b = document.querySelector('#btnLog .badge'); if (b) b.textContent = unread ? (unread > 99 ? '99+' : unread) : ''; };
+  const dur = cls => /warn|bad/.test(cls) ? 5200 : 3600;
+
+  // Gruppen: Neues im Feldbuch (Einträge + Fachbegriffe) wird gesammelt
+  const grp = { el: null, entries: [], terms: [], t: 0 };
+  function groupInfo(html) {
+    let m = /Neuer Feldbuch-Eintrag:<\/b>\s*(.+?)\s+–\s/.exec(html); if (m) return { kind: 'entries', items: [plain(m[1])] };
+    m = /Neuer? Fachbegriffe?:<\/b>\s*(.+?)\.\s*Feldbuch/.exec(html);
+    if (m) return { kind: 'terms', items: m[1].split(',').map(x => x.trim()).filter(Boolean) };
+    return null;
+  }
+  function groupHTML() {
+    const p = [];
+    if (grp.entries.length) p.push(`<b>${grp.entries.length} ${grp.entries.length > 1 ? 'Einträge' : 'Eintrag'}</b> (${grp.entries.join(', ')})`);
+    if (grp.terms.length) p.push(`<b>${grp.terms.length} Fachbegriff${grp.terms.length > 1 ? 'e' : ''}</b> (${grp.terms.join(', ')})`);
+    return `<b>Neu im Feldbuch:</b> ${p.join(' · ')}${isTouch ? '' : ' – <span class="key">F</span>'}`;
+  }
+
+  function removeEl(el) {
+    if (!el || el._gone) return; el._gone = true; clearTimeout(el._t);
+    if (el === grp.el) { grp.el = null; grp.entries = []; grp.terms = []; }
+    el.classList.add('out'); setTimeout(() => el.remove(), 260);
+  }
+  function arm(el, ms) { clearTimeout(el._t); el._t = setTimeout(() => removeEl(el), ms); }
+  function makeEl(html, icon, cls) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (cls || '');
+    el.innerHTML = (icon ? `<img src="${iconURL(icon)}">` : '') + `<span class="tx"></span><span class="cnt" hidden></span>`;
+    el.querySelector('.tx').innerHTML = html;
+    el.onclick = e => { e.stopPropagation(); if (el === grp.el && typeof showFieldbook === 'function') showFieldbook(); else showMessages(); removeEl(el); };
+    return el;
+  }
+  function makeRoom() {
+    const live = [...box().children].filter(x => !x._gone);
+    while (live.length >= MAX_VIS) {                       // zuerst die älteste harmlose Meldung weg, Warnungen und Feldbuch-Neuigkeiten bleiben länger
+      const v = live.find(x => x !== grp.el && !/warn|bad/.test(x.className)) || live.find(x => x !== grp.el) || live[0];   // Feldbuch-Sammelmeldung zuletzt
+      removeEl(v); live.splice(live.indexOf(v), 1);
+    }
+  }
+
+  window.toast = function (html, icon, cls = '') {
+    html = String(html);
+    LOG.push({ h: html, i: icon || '', c: cls || '', w: stamp() }); if (LOG.length > LOG_MAX) LOG.shift();
+    unread++; badge(); save();
+    const b = box(); if (!b) return;
+    const g = groupInfo(html);
+    if (g) {
+      for (const it of g.items) if (!grp[g.kind].includes(it)) grp[g.kind].push(it);
+      if (grp.el && !grp.el._gone) {
+        grp.el.querySelector('.tx').innerHTML = groupHTML();
+        grp.el.classList.remove('bump'); void grp.el.offsetWidth; grp.el.classList.add('bump');
+        arm(grp.el, 5200); return;
+      }
+      makeRoom();
+      grp.el = makeEl(groupHTML(), g.kind === 'terms' ? 'learn' : icon, 'learn'); b.appendChild(grp.el); arm(grp.el, 5200); return;
+    }
+    const short = firstPart(html), key = plain(short);
+    const same = [...b.children].find(x => !x._gone && x._key === key);
+    if (same) {                                            // gleiche Meldung nochmal → Zähler statt neuer Zeile
+      same._n = (same._n || 1) + 1; const c = same.querySelector('.cnt'); c.hidden = false; c.textContent = '×' + same._n;
+      same.classList.remove('bump'); void same.offsetWidth; same.classList.add('bump'); arm(same, dur(cls)); return;
+    }
+    makeRoom();
+    const el = makeEl(short, icon, cls); el._key = key; b.appendChild(el); arm(el, dur(cls));
+  };
+
+  /* ---------- Meldungsliste ---------- */
+  window.showMessages = function (back) {
+    unread = 0; badge();
+    const list = LOG.slice().reverse();
+    const fresh = window._msgSeen != null ? LOG.length - window._msgSeen : 0; window._msgSeen = LOG.length;
+    const rows = list.map((m, k) => `<div class="mrowi ${m.c} ${k < fresh ? 'unread' : ''}">${m.i ? `<img src="${iconURL(m.i)}">` : ''}<div>${m.h}${m.w ? `<time>${m.w}</time>` : ''}</div></div>`).join('');
+    showModal(`<h2>${ico('book')} Meldungen</h2><p style="color:var(--muted);margin:0">Alle Hinweise dieses Spiels, die neuesten oben.${isTouch ? '' : ' Taste <span class="key">N</span>.'}</p>
+      <div id="msgList">${rows || '<p style="color:var(--muted)">Noch keine Meldungen.</p>'}</div>
+      <p class="mrow"><button class="mbtn" onclick="${back === 'pause' ? 'showPauseMenu()' : 'closeModal()'}">Fertig</button></p>`);
+    modalKeys = k => { if (k === 'KeyN' || k === 'Enter') { back === 'pause' ? showPauseMenu() : closeModal(); } };
+  };
+
+  // Knopf „Meldungen“ über der Karte, links neben „Menü“
+  const mb = document.getElementById('btnMenu');
+  if (mb) {
+    const bt = document.createElement('button');
+    bt.className = 'btn logbtn'; bt.id = 'btnLog'; bt.title = 'Alle Meldungen nachlesen (N)';
+    bt.innerHTML = `<img src="${iconURL('task')}"><span class="badge"></span>`; bt.setAttribute('aria-label', 'Meldungen');
+    bt.onclick = () => { if (S && S.running && !S.paused) showMessages(); };
+    mb.parentNode.insertBefore(bt, mb);
+    const place = () => { const p = mb.parentNode.getBoundingClientRect(), r = mb.getBoundingClientRect(); const sc = (r.width / mb.offsetWidth) || 1; bt.style.right = ((p.right - r.left) / sc + 6) + 'px'; };
+    const lp = window.layoutPanels; window.layoutPanels = function () { const x = lp.apply(this, arguments); try { place(); } catch (e) {} return x; };
+    setTimeout(place, 0);
+  }
+  window.addEventListener('keydown', e => {
+    if (e.code !== 'KeyN' || e.repeat || !S || !S.running || S.paused || modalOpen() || (typeof titleOpen === 'function' && titleOpen())) return;
+    showMessages();
+  });
+
+  // Spielstand: Liste mitspeichern, bei neuem Spiel leeren
+  try { SI_SAVE.onLoad(() => { const l = SI_SAVE.get('meldungen', []); LOG = Array.isArray(l) ? l.slice(-LOG_MAX) : []; window._msgSeen = LOG.length; unread = 0; badge(); }); } catch (e) {}
+  const bg = window.beginGame; if (typeof bg === 'function') window.beginGame = function () { LOG = []; unread = 0; window._msgSeen = 0; badge(); [...(box() || { children: [] }).children].forEach(removeEl); return bg.apply(this, arguments); };
+})();
+</script>
 </body>
 </html>
