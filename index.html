@@ -500,7 +500,15 @@ body.calm #title button,body.calm #title .tic{transition:none!important}
 <meta name="theme-color" content="#1c78aa">
 <script>
 /* Offline-Fassung nur, wo der Browser sie erlaubt (https oder localhost).  */
-if ('serviceWorker' in navigator && window.isSecureContext) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  var siHadSW = !!navigator.serviceWorker.controller, siReloaded = false;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { r.update(); }).catch(function () {});
+  /* Neue Version im Hintergrund geladen: auf dem Startbildschirm einmal neu laden, damit sie sofort läuft (mitten im Spiel nicht). */
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!siHadSW || siReloaded) return;
+    if (document.body && document.body.classList.contains('inTitle')) { siReloaded = true; location.reload(); }
+  });
+}
 </script>
 </head>
 <body>

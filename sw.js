@@ -9,7 +9,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   const url = new URL(req.url);
   const key = /\/(index\.html)?$/.test(url.pathname) ? './' : req;
-  e.respondWith(fetch(req).then(res => {
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {   // Browser-Zwischenspeicher immer beim Server nachfragen lassen → Update kommt beim nächsten Start
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
     return res;
   }).catch(() => caches.match(key).then(r => r || Response.error())));
