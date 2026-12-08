@@ -1132,12 +1132,7 @@ function updatePlayer(dt) {
   let mx = 0, my = 0, mag = 1;
   if (keys.KeyW || keys.ArrowUp) my -= 1; if (keys.KeyS || keys.ArrowDown) my += 1;
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
-  if (mx || my) p.target = null;
-  else if (touchCtl.active && (touchCtl.x || touchCtl.y)) { mx = touchCtl.x; my = touchCtl.y; mag = clamp(Math.hypot(mx, my), 0.35, 1); p.target = null; }   // virtueller Joystick (iPad)
-  else if (p.target) {                                                         // Antippen: zum Ziel laufen
-    const d = dist(p.x, p.y, p.target.x, p.target.y);
-    if (d < 10 || p.target.stuck > 0.6) p.target = null; else { mx = p.target.x - p.x; my = p.target.y - p.y; }
-  }
+  if (!mx && !my && touchCtl.active && (touchCtl.x || touchCtl.y)) { mx = touchCtl.x; my = touchCtl.y; mag = clamp(Math.hypot(mx, my), 0.35, 1); }   // virtueller Joystick (iPad)
   if (p.inside && (mx || my)) leaveShelter();
   if (p.inside) { p.moving = false; return; }
   if (p.dash > 0) { dashStep(p, dt); return; }      // Ausweichrolle
@@ -1159,7 +1154,6 @@ function updatePlayer(dt) {
       if (canStand(nx, p.y)) p.x = nx;
       if (canStand(p.x, ny)) p.y = ny;
     }
-    if (p.target && dist(ox, oy, p.x, p.y) < sp * dt * 0.2) p.target.stuck = (p.target.stuck || 0) + dt;   // Hindernis → anhalten
     p.walk += dt * sp / 18;
   }
 }
@@ -1371,7 +1365,7 @@ function openCrate(o) {
 }
 
 /* ---------- Unterschlupf betreten / verlassen ---------- */
-function enterShelter(o) { const p = S.player; p.inside = true; p.outX = p.x; p.outY = p.y; p.x = o.x; p.y = o.y + 4; p.target = null; hintOnce('inside', 'Du bist im Unterschlupf: kein Wind, keine Sonne, kein Regen. Achte auf die gefühlte Temperatur im Messfeld! Laufen = verlassen.', SHELTER_TIERS[o.tier].icon, 'good'); }
+function enterShelter(o) { const p = S.player; p.inside = true; p.outX = p.x; p.outY = p.y; p.x = o.x; p.y = o.y + 4; hintOnce('inside', 'Du bist im Unterschlupf: kein Wind, keine Sonne, kein Regen. Achte auf die gefühlte Temperatur im Messfeld! Laufen = verlassen.', SHELTER_TIERS[o.tier].icon, 'good'); }
 function leaveShelter() { const p = S.player, o = objects.find(o => o.type === 'shelter'); p.inside = false; if (o) { p.x = o.x; p.y = o.y + 34; } }
 function drinkBottle() {
   if (!S.flags.hasBottle) return;
@@ -2063,8 +2057,6 @@ function drawBadges(vis) {
     const by = o.y - (BADGE_H[o.type] || 30) * (o.size || 1) - Math.sin(gT * 2 + o.x) * 1.5;
     drawBadge(ctx, ic, o.x, by, 24, a);
   }
-  // Laufziel nach Antippen
-  if (S.player.target) { const t = S.player.target, r = 10 + Math.sin(gT * 6) * 3; ell(ctx, t.x, t.y, r * 1.6, r); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.stroke(); }
   // Hervorhebung des aktuellen Interaktionsziels
   if (currentAction && currentAction.obj) {
     const o = currentAction.obj, r = 26 + Math.sin(gT * 5) * 3;
@@ -2586,7 +2578,7 @@ function showLegend() {
 /* ---------- Hilfe ---------- */
 function helpHTML() {
   if (isTouch) return `<div class="keysgrid">
-    <span>${ico('player')}</span><span><b>Joystick</b> ${SETTINGS.joy === 'float' ? '(Daumen irgendwo auf die linke Bildschirmhälfte setzen)' : '(links unten)'} ziehen = laufen · oder auf eine Stelle der Karte <b>tippen</b>, um dorthin zu gehen</span>
+    <span>${ico('player')}</span><span><b>Joystick</b> ${SETTINGS.joy === 'float' ? '(Daumen irgendwo auf die linke Bildschirmhälfte setzen)' : '(links unten)'} ziehen = laufen</span>
     <span>${ico('check')}</span><span><b>Benutzen</b> (großer Knopf rechts): sammeln, trinken, essen, schlafen … oder ein nahes Objekt antippen</span>
     <span>${ico('bolt')}</span><span><b>Rennen</b> ein-/ausschalten (kostet Energie)</span>
     <span>${ico('bubble')}</span><span><b>Tauchen</b> – nur im Teich</span>
@@ -3724,7 +3716,7 @@ function playerDodge() {
   let mx = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0), my = ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0);
   if (!mx && !my && touchCtl.active) { mx = touchCtl.x; my = touchCtl.y; }
   if (!mx && !my) { mx = -Math.cos(p.dir); my = -Math.sin(p.dir); }
-  const l = Math.hypot(mx, my); p.dashX = mx / l; p.dashY = my / l; p.dash = 0.2; p.iframe = Math.max(p.iframe, 0.34); p.dodgeCd = 0.75; p.target = null;
+  const l = Math.hypot(mx, my); p.dashX = mx / l; p.dashY = my / l; p.dash = 0.2; p.iframe = Math.max(p.iframe, 0.34); p.dodgeCd = 0.75;
   S.st.energy -= 4; S.noise = Math.max(S.noise, 0.5); sfx('dodge'); burst(p.x, p.y + 6, 'dust', 6);
 }
 function dashStep(p, dt) {
@@ -4608,14 +4600,12 @@ cvs.addEventListener('pointerup', e => {
     else if (o && !o.animal && dist(o.x, o.y, p.x, p.y) > 62) toast(`${objName(o)}: Zu weit weg – geh näher heran.`, OBJINFO[o.type]?.icon);
     return;
   }
-  // Finger/Stift: Objekt antippen = Info + benutzen (wenn nah) oder hinlaufen; Boden antippen = hinlaufen
+  // Finger/Stift: Objekt antippen = Info + benutzen (wenn nah); Laufen nur per Joystick (Tipp-zum-Laufen seit 2.2.4 entfernt)
   if (o) {
     const inf = OBJINFO[o.type];
     flashTip(`<div class="tt"><img src="${iconURL(inf.icon)}">${inf.name}</div>${inf.info}${inf.dyn ? `<div class="tf">${inf.dyn(o)}</div>` : ''}`, e.clientX, e.clientY);
     if (currentAction && currentAction.obj === o && currentAction.ok) doAction();
-    else if (!o.animal && dist(o.x, o.y, p.x, p.y) > 50) p.target = { x: o.x, y: o.y + 22 };
   } else if (dist(wx, wy, p.x, p.y) < 40 && currentAction && currentAction.ok) doAction();
-  else if (!isSolid(wx, wy)) { p.target = { x: wx, y: wy }; hideTip(); }
 });
 // Tooltips für HUD-Elemente: Maus = Hover, Finger = Antippen
 let hudTipTimer = 0;
@@ -4669,7 +4659,7 @@ function enableTouch() {
   });
   window.addEventListener('pointermove', e => {
     if (!fl || e.pointerId !== fl.id) return;
-    if (dist(fl.x, fl.y, e.clientX, e.clientY) > 14) ptrDown = null;   // gezogen = kein Antippen (kein Hinlaufen)
+    if (dist(fl.x, fl.y, e.clientX, e.clientY) > 14) ptrDown = null;   // gezogen = kein Antippen (kein Benutzen)
     move(e);
   });
   window.addEventListener('pointerup', flEnd); window.addEventListener('pointercancel', flEnd);
@@ -4725,7 +4715,7 @@ function update(dt) {
 const TUT = { on: false, i: 0, t: 0, ok: 0, finished: false, want: false, hits: {} };   // want = startet, sobald das Spiel läuft und kein Fenster offen ist
 const tutK = (k, touch) => isTouch ? `<b style="color:#ffd166">${touch}</b>` : k.split(' ').map(x => `<span class="key">${x}</span>`).join(' ');
 const TUT_STEPS = [
-  { icon: 'dodge', t: () => `Laufen: ${tutK('W A S D', SETTINGS.joy === 'float' ? 'Daumen links aufsetzen und ziehen' : 'Joystick links unten')}${isTouch ? '' : ' oder Pfeiltasten'}`, s: () => isTouch ? (SETTINGS.joy === 'float' ? 'Setz den linken Daumen irgendwo auf die linke Bildschirmhälfte – dort erscheint der Joystick. Zieh in die Richtung, in die du gehen willst. Einstellbar im Menü unter Einstellungen.' : 'Zieh den Joystick in die Richtung, in die du gehen willst.') + ' Oder tippe auf einen Ort auf der Karte.' : 'Du kannst auch auf einen Ort klicken – dann läufst du dorthin.', done: d => d.move > 1.2 },
+  { icon: 'dodge', t: () => `Laufen: ${tutK('W A S D', SETTINGS.joy === 'float' ? 'Daumen links aufsetzen und ziehen' : 'Joystick links unten')}${isTouch ? '' : ' oder Pfeiltasten'}`, s: () => isTouch ? (SETTINGS.joy === 'float' ? 'Setz den linken Daumen irgendwo auf die linke Bildschirmhälfte – dort erscheint der Joystick. Zieh in die Richtung, in die du gehen willst. Einstellbar im Menü unter Einstellungen.' : 'Zieh den Joystick in die Richtung, in die du gehen willst.') : 'Halte eine Taste gedrückt, um in diese Richtung zu laufen.', done: d => d.move > 1.2 },
   { icon: 'bolt', t: () => `Rennen: ${tutK('⇧ Shift', 'Knopf „Rennen“')} gedrückt halten`, s: () => 'Rennen ist schneller, kostet aber Energie (gelbe Anzeige).', done: d => d.sprint > 0.6 },
   { icon: 'check', t: () => `Benutzen: ${tutK('E', 'Knopf „Benutzen“')}`, s: () => 'Geh zu einem Objekt (Baum, Kiste, Palme, Wasser …). Unten erscheint, was du tun kannst – dann E drücken. Zuerst: die Kiste am Strand öffnen!', done: d => d.use },
   { icon: 'kit', t: () => `Messen: ${tutK('Q', 'Knopf „Messen“')}`, s: () => 'Misst Temperatur, Licht, Wind, Feuchte … an deinem Standort. Links siehst du die Messwerte jederzeit.', done: d => d.measure },
@@ -4789,7 +4779,7 @@ function frame(now) {
      SI_SAVE.version             Spielversion
    Alles, was direkt in S liegt, wird ohnehin mitgespeichert.
    ===================================================================== */
-const GAME_VERSION = '2.2.3';
+const GAME_VERSION = '2.2.4';
 const SAVE_KEY = 'si_save', BAK_KEY = 'si_save_bak', SAVE_FMT = 1, SET_KEY = 'si_settings', AUTOSAVE_SEC = 5;
 const SETTINGS = { sound: true, font: 1, calm: false, joy: 'float' };
 let saveExt = {}, saveBroken = false, saveFailed = false, autosaveT = 0, saveRestoredBak = false;
@@ -4906,7 +4896,7 @@ function continueGame() {
   TUT.finished = d.tutDone !== false || S.day > 1;
   fx.parts.length = 0; fx.floats.length = 0; fx.hurt = 0; fx.shake = 0; shots = []; tokens = { wolf: 0, spider: 0 }; markObs();
   S.running = true; S.over = false; S.dayEnding = false; S.paused = true; currentAction = null;
-  if (S.player) { S.player.target = null; S.player.dash = 0; S.player.iframe = 0; }
+  if (S.player) { delete S.player.target; S.player.dash = 0; S.player.iframe = 0; }
   hideTitle(); audioInit();
   try { refreshOverlay(); updateOverlayLegend(); updateCamera(0, true); updateHUD(); } catch (e) { console.error(e); }
   for (const fn of saveLoadHooks) { try { fn(); } catch (e) { console.error(e); } }
