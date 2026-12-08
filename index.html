@@ -490,6 +490,89 @@ body.calm .btn,body.calm .mbtn,body.calm .mitem{transition:none!important}
 body.calm #title .thero,body.calm #title .tmenu,body.calm #title .tbig,body.calm #title .ttile,body.calm #title .tpill,body.calm #title .tlogo,body.calm #title .tlogoWrap::before,body.calm #title .teyebrow i{animation:none!important}
 body.calm #title button,body.calm #title .tic{transition:none!important}
 @media (prefers-reduced-motion:reduce){#title *,#title *::before,#title *::after{animation:none!important;transition:none!important}}
+/* ===== 2.2.5 Bau-Menü & Hologramm-Vorschau ===== */
+#modal.buildmode{padding:20px 22px 16px}
+#modal.buildmode h2{margin:0 0 10px}
+.bresbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.bres{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 5px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:13px}
+.bres img{width:22px;height:22px}.bres b{font-size:14px}.bres i{font-style:normal;color:var(--muted);font-size:12px}
+.bres.zero{opacity:.45}
+.btabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(0,0,0,.22);margin-bottom:12px}
+.btab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;border:none;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;position:relative}
+.btab img{width:24px;height:24px}
+.btab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.btab.on{background:linear-gradient(135deg,#2f5a6c,#244656);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.25)}
+.btab em{font-style:normal;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--accent);color:#08231b;font-size:11.5px;line-height:19px;font-weight:900}
+.btab em:empty{display:none}
+.bwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.bnote{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:10px;border-radius:12px;background:rgba(95,224,143,.08);border:1px solid rgba(95,224,143,.25);font-size:13.5px}
+.bnote img{width:30px;height:30px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 10px 10px;border-radius:16px;background:rgba(255,255,255,.055);border:2px solid rgba(255,255,255,.08);cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .16s var(--ease),border-color .16s,background .16s,box-shadow .16s;animation:bIn .35s var(--ease) both;animation-delay:calc(var(--i,0)*.035s)}
+.bcard:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}
+.bcard.sel{border-color:var(--accent);background:rgba(111,224,189,.11);box-shadow:0 0 0 4px rgba(111,224,189,.12),0 8px 20px rgba(0,0,0,.3)}
+.bcard .bico{width:52px;height:52px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));transition:transform .2s var(--ease)}
+.bcard.sel .bico{transform:scale(1.08)}
+.bcard.no .bico,.bcard.own .bico{filter:grayscale(.7) opacity(.65)}
+.bcard .bname{font-weight:800;font-size:14.5px;line-height:1.2}
+.bcard .bcost{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.bcard .bstat{font-size:11.5px;font-weight:800;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:rgba(255,107,127,.14);color:#ff9aa7}
+.bcard.ok .bstat{background:rgba(95,224,143,.16);color:#7ff0aa}
+.bcard.own .bstat{background:rgba(255,255,255,.08);color:var(--muted)}
+.bcard .bnum{position:absolute;left:8px;top:7px;font-size:11px;font-weight:900;color:var(--muted);background:rgba(0,0,0,.28);border-radius:6px;padding:1px 6px}
+.bcard .bpl{position:absolute;right:9px;top:6px;color:#7ff0c4;font-size:14px;text-shadow:0 0 8px rgba(127,240,196,.7)}
+.bchip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(95,224,143,.13);color:#bff5d4;border:1px solid rgba(95,224,143,.3)}
+.bchip img{width:18px;height:18px}
+.bchip.no{background:rgba(255,107,127,.12);color:#ffb3bd;border-color:rgba(255,107,127,.35)}
+.bor{font-style:normal;font-size:11px;color:var(--muted);margin:0 3px;align-self:center}
+.bdet{position:sticky;top:0;padding:14px;border-radius:16px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:10px}
+.bdet.shake{animation:bShake .35s}#placeBar.shake{animation:pShake .35s}
+.bdh{display:flex;align-items:center;gap:12px}
+.bdh img{width:58px;height:58px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.bdh h3{margin:0 0 4px;font-size:18px}
+.btag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,209,102,.14);color:#ffd166}
+.btag.pl{background:rgba(127,240,196,.13);color:#7ff0c4}
+.bdcost{display:flex;flex-wrap:wrap;gap:5px}
+.bdcost .bchip{font-size:13px;padding:3px 9px 3px 3px}.bdcost .bchip img{width:20px;height:20px}
+.bdinfo{font-size:13.5px;line-height:1.5;color:#d8e2ea}
+.bgo{width:100%;padding:13px 16px;font-size:16.5px}
+.bgo:disabled{background:#3a4a57;color:#c9d4dc;box-shadow:0 3px 0 #24313b;opacity:1;font-size:14px}
+.bfoot{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:1.8}
+@keyframes pIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes pShake{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 7px))}50%{transform:translateX(calc(-50% + 6px))}75%{transform:translateX(calc(-50% - 3px))}}
+@keyframes bIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes bShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media (max-width:760px){
+  .bwrap{grid-template-columns:1fr}
+  .bdet{position:sticky;top:auto;bottom:-16px;background:#142536;box-shadow:0 -10px 24px rgba(0,0,0,.45);z-index:2}
+  .bdet{padding:10px 12px;gap:7px}.bdet .bdinfo{max-height:62px;overflow:auto;font-size:12.5px}.bdh img{width:40px;height:40px}.bdh h3{font-size:16px;margin:0 0 2px}.bgo{padding:10px 14px}
+  .bres{padding:2px 8px 2px 3px}.bres img{width:18px;height:18px}.bres b{font-size:13px}.btab{white-space:nowrap;min-width:0}.btab img{width:20px;height:20px}
+}
+@media (max-width:480px){.btab img{display:none}.btab span{font-size:12.5px}
+  .bgrid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+  .bcard{padding:11px 6px 8px}.bcard .bico{width:42px;height:42px}.bcard .bname{font-size:13.5px}
+  .btab span{font-size:13px}.btab{padding:8px 4px;gap:4px}
+  .bres i{display:none}
+  .bfoot{display:none}
+}
+body.calm .bcard{animation:none}
+/* Leiste beim Platzieren */
+#placeBar{position:fixed;left:50%;bottom:calc(150px * var(--s));transform:translateX(-50%);z-index:16;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:18px;background:rgba(12,24,33,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(127,240,196,.6);box-shadow:0 0 22px rgba(127,240,196,.25),0 10px 26px rgba(0,0,0,.45);width:max-content;max-width:min(640px,96vw);animation:pIn .25s var(--ease) both}
+#placeBar.no{border-color:rgba(255,107,127,.65);box-shadow:0 0 22px rgba(255,107,127,.22),0 10px 26px rgba(0,0,0,.45)}
+#placeBar.hidden{display:none}
+#placeBar .pico{width:40px;height:40px}
+#placeBar .ptx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;font-size:13.5px}
+#placeBar .ptx b{font-size:15px}
+#placeBar .ptx small{color:var(--muted);font-size:11.5px}
+#placeBar .pok{color:#7ff0aa;font-weight:800}#placeBar .pno{color:#ff9aa7;font-weight:800}
+#placeBar .pbtn{flex:0 0 auto;border:none;border-radius:12px;font:inherit;font-weight:900;cursor:pointer;height:44px;min-width:44px;padding:0 12px;font-size:17px;background:#2c465a;color:var(--text)}
+#placeBar .pok2{background:linear-gradient(135deg,#6fe0bd,#3fb791);color:#062019;padding:0 18px;font-size:16px;box-shadow:0 3px 0 #2a8a6e}
+#placeBar .pok2[aria-disabled=true]{filter:grayscale(1) brightness(.75);cursor:not-allowed}
+#placeBar .px{background:#5a2a35}
+body.placing #prompt{display:none!important}
+body.touch #placeBar{bottom:calc(150px * var(--s) + 6px)}
+@media (max-width:1000px) and (orientation:portrait){body.touch #placeBar{bottom:calc(290px + 10px * var(--s))}}
+@media (max-width:640px){#placeBar{gap:6px;padding:7px 8px;width:96vw}#placeBar .ptx{font-size:12.5px}#placeBar .ptx b{font-size:14px}#placeBar .ptx small{display:none}#placeBar .pico{width:32px;height:32px}#placeBar .pbtn{height:42px;min-width:42px;padding:0 9px}#placeBar .pok2{padding:0 12px;font-size:15px}}
 </style>
 <!-- Web-App-Angaben (vom Paket-Skript eingefügt, das Spiel selbst bleibt unverändert) -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1430,45 +1513,42 @@ const SHELTER_TIERS = {
 };
 function shelterQuality(x, y, tier = 1) { const z = zoneAt(x, y); return clamp(1 - ZONES[z].wind / 45 + SHELTER_TIERS[tier].bonus, 0.1, tier === 1 ? 0.95 : 0.98); }
 const qCol = q => q > 0.6 ? '#5fe08f' : q > 0.4 ? '#ffd166' : '#ff6b7f';
-function buildMenu() {
+function buildOptions() {
   const p = S.player, inv = S.inv, z = zoneAt(p.x, p.y);
-  if (p.inside) { toast('Verlasse zuerst den Unterschlupf.', 'rest'); return; }
   const land = ![Z.POND, Z.SHALLOW, Z.OCEAN, Z.CAVE, Z.MASSIF].includes(z);
   const hum = ZONES[z].hum, cur = objects.find(o => o.type === 'shelter');
-  const fireNear = objects.some(o => ((o.type === 'fire' && o.fuel > 0) || (o.type === 'signal' && o.lit)) && dist(o.x, o.y, p.x, p.y) < 90);
-  const hutInfo = t => land ? `Windschutz hier: <b style="color:${qCol(shelterQuality(p.x, p.y, t))}">${Math.round(shelterQuality(p.x, p.y, t) * 100)} %</b> · Wärme +${SHELTER_TIERS[t].warm} °C · Regenschutz: ${SHELTER_TIERS[t].rain}. ${SHELTER_TIERS[t].text}` : 'Nur an Land möglich.';
+  const fireNear = fireIsNear();
+  const hutInfo = t => `Windschutz an deinem Standort: <b style="color:${qCol(shelterQuality(p.x, p.y, t))}">${Math.round(shelterQuality(p.x, p.y, t) * 100)} %</b> (genau siehst du es an der Vorschau) · Wärme +${SHELTER_TIERS[t].warm} °C · Regenschutz: ${SHELTER_TIERS[t].rain}. ${SHELTER_TIERS[t].text}`;
   const need = (ok, txt) => ok ? '' : ` <span class="neg">(${txt})</span>`;
   const opts = [
     { sec: 'Lager' + (cur ? ` – dein Unterschlupf: ${SHELTER_TIERS[cur.tier].name}, Windschutz ${Math.round(cur.quality * 100)} %` : '') },
-    { id: 'hut1', icon: 'shelter', name: 'Blätterhütte', cost: '5 Holz', ok: land && inv.wood >= 5, info: hutInfo(1) },
-    { id: 'hut2', icon: 'hut', name: 'Holzhütte', cost: '8 Holz + 4 Steine, Steinaxt', ok: land && inv.wood >= 8 && inv.stone >= 4 && inv.axe, info: hutInfo(2) + need(inv.axe, 'Steinaxt nötig') },
-    { id: 'hut3', icon: 'hut2', name: 'Pfahlhütte mit Segeltuch', cost: '6 Holz + Segeltuch + Seil, Steinaxt', ok: land && inv.wood >= 6 && inv.sail && inv.rope && inv.axe, info: hutInfo(3) + need(inv.sail && inv.rope, 'Segeltuch & Seil aus dem Schiffswrack') + need(inv.axe, 'Steinaxt nötig') },
-    { id: 'fire', icon: 'fire', name: 'Feuerstelle', cost: '3 Holz + 2 Steine', ok: land && inv.wood >= 3 && inv.stone >= 2, info: 'Wärmestrahlung erhöht die gefühlte Temperatur, Licht verbessert nachts die Sicht. Brennt bei Regen schneller ab.' },
-    { id: 'plant', icon: 'plant', name: 'Heidelbeere pflanzen', cost: '1 Samen', ok: land && inv.seeds > 0,
-      info: inv.kit ? `Feuchtigkeit hier: <b>${Math.round(hum)} %</b> – ${hum >= BLUEBERRY_HUM ? '<span class="pos">passt!</span>' : `<span class="neg">zu trocken (Heidelbeere braucht feuchten Boden ab ${BLUEBERRY_HUM} %)</span>`}` : 'Feuchtigkeit unbekannt – miss sie erst mit dem Messkoffer.' },
+    { id: 'hut1', icon: 'shelter', name: 'Blätterhütte', cost: '5 Holz', ok: inv.wood >= 5, info: hutInfo(1) },
+    { id: 'hut2', icon: 'hut', name: 'Holzhütte', cost: '8 Holz + 4 Steine, Steinaxt', ok: inv.wood >= 8 && inv.stone >= 4 && !!inv.axe, info: hutInfo(2) + need(inv.axe, 'Steinaxt nötig') },
+    { id: 'hut3', icon: 'hut2', name: 'Pfahlhütte mit Segeltuch', cost: '6 Holz + Segeltuch + Seil, Steinaxt', ok: inv.wood >= 6 && !!inv.sail && inv.rope >= 1 && !!inv.axe, info: hutInfo(3) + need(inv.sail && inv.rope, 'Segeltuch & Seil aus dem Schiffswrack') + need(inv.axe, 'Steinaxt nötig') },
+    { id: 'fire', icon: 'fire', name: 'Feuerstelle', cost: '3 Holz + 2 Steine', ok: inv.wood >= 3 && inv.stone >= 2, info: 'Wärmestrahlung erhöht die gefühlte Temperatur, Licht verbessert nachts die Sicht. Brennt bei Regen schneller ab.' },
+    { id: 'plant', icon: 'plant', name: 'Heidelbeere pflanzen', cost: '1 Samen', ok: inv.seeds > 0,
+      info: (land ? '' : '') + (inv.kit ? `Feuchtigkeit an deinem Standort: <b>${Math.round(hum)} %</b> – ${hum >= BLUEBERRY_HUM ? '<span class="pos">passt!</span>' : `<span class="neg">zu trocken (Heidelbeere braucht feuchten Boden ab ${BLUEBERRY_HUM} %)</span>`}` : 'Feuchtigkeit unbekannt – miss sie erst mit dem Messkoffer.') },
     { sec: 'Werkzeuge & Waffen' },
     { id: 'axe', icon: 'axe', name: 'Steinaxt', cost: '2 Holz + 2 Steine', ok: !inv.axe && inv.wood >= 2 && inv.stone >= 2, info: inv.axe ? '<span class="pos">Hast du schon.</span>' : 'Werkzeug und Waffe: +3 statt +2 Holz pro Baum, nötig für Hütten.' },
     { id: 'spear', icon: 'spear', name: 'Speer', cost: '3 Holz + 1 Stein', ok: !inv.spear && inv.wood >= 3 && inv.stone >= 1, info: inv.spear ? '<span class="pos">Hast du schon.</span>' : 'Waffe zur Verteidigung und zum Fischen: Im Teich kannst du Fische schon beim Schwimmen speeren.' },
     { id: 'torch', icon: 'torch', name: 'Fackel', cost: '1 Holz, an einem Feuer', ok: inv.wood >= 1 && fireNear, info: (fireNear ? '' : '<span class="neg">(Stell dich an ein brennendes Feuer) </span>') + 'Lichtquelle für Nacht und Höhle: vergrößert deine Sichtweite. Wölfe greifen seltener an, Höhlenspinnen scheuen das Licht (+25 % Schaden gegen Spinnen). Brennt ca. 2,5 Minuten, im Regen schneller ab.' },
     ...bioBuildOptions(inv, land, fireNear)
   ];
-  let n = 0;
-  showModal(`<h2>${ico('shelter')} Bauen & Herstellen</h2><p style="color:var(--muted)">Holz: ${inv.wood} · Steine: ${inv.stone} · Feuerstein: ${inv.flint} · Fasern: ${inv.fiber} · Seide: ${inv.silk} · Fell: ${inv.hide} · Knochen: ${inv.bone} · Samen: ${inv.seeds}${inv.sail ? ' · Segeltuch' : ''}${inv.rope ? ' · Seil: ' + inv.rope : ''}</p>` +
-    opts.map(o => o.sec ? `<h3 style="margin:14px 0 2px">${o.sec}</h3>` : `<div class="build ${o.ok ? '' : 'no'}" data-b="${o.id}">${ico(o.icon)}<div style="flex:1"><div class="bn">${isTouch ? '' : `<span class="key">${++n}</span> `}${o.name} <span style="font-weight:500;color:var(--muted);font-size:13px">– ${o.cost}</span></div><div class="bc">${o.info}</div></div></div>`).join('') +
-    `<p style="color:var(--muted);font-size:13px">Das Signalfeuer entzündest du direkt am Gipfel (${kt('{E}')}).</p><button class="mbtn sec" onclick="closeModal()">Schließen</button>`, { wide: true });
-  const items = opts.filter(o => o.id);
-  document.querySelectorAll('.build[data-b]').forEach(el => el.onclick = () => doBuild(el.dataset.b, items));
-  modalKeys = k => { const i = k === 'Digit0' ? 9 : +k.replace('Digit', '') - 1; if (k.startsWith('Digit') && i >= 0 && i < items.length) doBuild(items[i].id, items); };
+  let tab = -1; for (const o of opts) { if (o.sec) tab++; else o.tab = Math.max(0, tab); }
+  return { opts, cur, land, fireNear };
 }
-function doBuild(id, opts) {
+function doBuild(id, opts, at) {
   const o = opts.find(x => x.id === id); if (!o || !o.ok) return;
-  const p = S.player, inv = S.inv, bx = p.x + Math.cos(p.dir) * 30, by = p.y + Math.sin(p.dir) * 30;
+  if (PLACEABLE[id] && !at) { placeStart(id); return; }                     // 2.2.5: Bauwerke erst mit Hologramm-Vorschau platzieren
+  if (at && PLACEABLE[id] && !placeCheck(id, at.x, at.y).ok) return;
+  const p = S.player, inv = S.inv, bx = at ? at.x : p.x + Math.cos(p.dir) * 30, by = at ? at.y : p.y + Math.sin(p.dir) * 30;
+  const before = new Set(objects);
   if (id.startsWith('hut')) {
     const tier = +id[3];
     if (tier === 1) inv.wood -= 5; else if (tier === 2) { inv.wood -= 8; inv.stone -= 4; } else { inv.wood -= 6; inv.sail = 0; inv.rope--; }
     for (let i = objects.length - 1; i >= 0; i--) if (objects[i].type === 'shelter') objects.splice(i, 1);   // nur ein Unterschlupf
-    const q = shelterQuality(p.x, p.y, tier);
-    objects.push({ type: 'shelter', tier, x: p.x, y: p.y - 4, quality: q, r: 0 });
+    const q = at ? shelterQuality(at.x, at.y, tier) : shelterQuality(p.x, p.y, tier);
+    objects.push({ type: 'shelter', tier, x: at ? at.x : p.x, y: at ? at.y : p.y - 4, quality: q, r: 0 });
     S.flags.shelter = true; S.flags.hutTier = Math.max(S.flags.hutTier || 0, tier); unlock('wind'); if (tier > 1) unlock('temperatur');
     toast(`${SHELTER_TIERS[tier].name} gebaut – Windschutz ${Math.round(q * 100)} %, Wärme +${SHELTER_TIERS[tier].warm} °C. ${q < 0.5 ? 'Ziemlich windig hier!' : 'Gut gewählt.'} Betreten mit ${kt('{E}')}.`, SHELTER_TIERS[tier].icon, q < 0.5 ? 'warn' : 'good');
   } else if (id === 'fire') {
@@ -1476,7 +1556,7 @@ function doBuild(id, opts) {
     objects.push({ type: 'fire', x: bx, y: by, fuel: 130, r: 12 }); S.flags.fire = true;
     toast('Feuerstelle gebaut! Feuer wärmt (Wärmestrahlung) und macht die Nacht hell.', 'fire', 'good');
   } else if (id === 'plant') {
-    inv.seeds--; const hum = ZONES[zoneAt(p.x, p.y)].hum;
+    inv.seeds--; const hum = ZONES[at ? zoneAt(at.x, at.y) : zoneAt(p.x, p.y)].hum;
     objects.push({ type: 'blueberry', x: bx, y: by, hum, growth: 0.05, stress: 0, dead: false, r: 0 });
     if (hum >= BLUEBERRY_HUM) { S.flags.plant = true; toast(`Heidelbeere auf feuchtem Boden (${Math.round(hum)} %) gepflanzt – optimal! Mit Licht wächst sie heran.`, 'plant', 'good'); }
     else toast(`Heidelbeere gepflanzt (Feuchtigkeit ${Math.round(hum)} %) … mal sehen, ob es ihr feucht genug ist.`, 'plant', 'warn');
@@ -1486,7 +1566,281 @@ function doBuild(id, opts) {
   else if (id === 'torch') { inv.wood -= 1; inv.torch = 150; S.flags.torchMade = true; unlock('licht'); sfx('burn'); toast('Fackel entzündet: Sie vergrößert deine Sichtweite in der Nacht und in der Höhle.', 'torch', 'good'); }
   sfx('craft'); markObs();
   closeModal();
+  try {                                                                      // 2.2.5: Bau-/Herstell-Animation
+    const neu = objects.filter(x => !before.has(x));
+    if (neu.length) neu.forEach(startBuildAnim);
+    else { burst(p.x, p.y - 16, 'star', document.body.classList.contains('calm') ? 4 : 10); floatText(p.x, p.y - 34, '+ ' + o.name, '#ffd166'); sfx('crafted'); }
+  } catch (e) { console.error(e); }
 }
+
+/* ---------- 2.2.5 Bau-Menü (Reiter, Karten, Kosten-Chips) & Hologramm-Vorschau beim Platzieren ----------
+   Platzierbare Bauwerke (Hütten, Feuer, Pflanze, Schlinge) werden nicht mehr sofort gebaut: Es erscheint eine
+   durchscheinende Vorschau (grün = passt, rot = geht nicht). Bestätigen mit Knopf/E/Enter/Klick, Abbrechen mit ✕/Esc/Rechtsklick.
+   Kosten und Bau-Regeln sind dieselben wie vorher; der Ort wird jetzt an der Vorschau statt an der Spielerposition geprüft. */
+const PLACEABLE = {
+  hut1: { type: 'shelter', fp: 16, dist: 50 }, hut2: { type: 'shelter', fp: 16, dist: 50 }, hut3: { type: 'shelter', fp: 16, dist: 50 },
+  fire: { type: 'fire', fp: 14, dist: 36 }, plant: { type: 'blueberry', fp: 8, dist: 30 }, snare: { type: 'snare', fp: 8, dist: 30 }
+};
+const PLACE_REACH = 130;                                                     // so weit vom Spieler darf die Vorschau stehen
+const PLACE = { on: false, id: null, x: 0, y: 0, mode: 'auto', mx: 0, my: 0, day: 0, chk: null, t0: 0 };
+const BUI = { tab: 0, sel: {} };                                             // Menü merkt sich Reiter und Auswahl (nur in der Sitzung)
+const BUILD_TABS = [{ name: 'Lager', icon: 'shelter' }, { name: 'Werkzeuge', icon: 'axe' }, { name: 'Jagd & Kampf', icon: 'spear2' }];
+const BUILD_OWN = { axe: i => i.axe, spear: i => i.spear >= 1, spear2: i => i.spear >= 2, spear3: i => i.spear >= 3, club: i => i.club, shield: i => i.shield, cloak: i => i.cloak };
+const fireIsNear = () => objects.some(o => ((o.type === 'fire' && o.fuel > 0) || (o.type === 'signal' && o.lit)) && dist(o.x, o.y, S.player.x, S.player.y) < 90);
+/** Kosten als Liste: Rohstoffe {ic, n, have, lbl} und Bedingungen {cond, ok, ic, lbl}; „oder“ als {alt:[…]} */
+function buildCost(id) {
+  const inv = S.inv, flintNeed = S.flags.signal ? 1 : 2, fn = fireIsNear();
+  const R = (k, n) => ({ ic: INV_DEF[k].ic, n, have: k === 'sail' ? (inv.sail ? 1 : 0) : (inv[k] || 0), lbl: INV_DEF[k].n });
+  const C = (ok, ic, lbl) => ({ cond: true, ok: !!ok, ic, lbl });
+  switch (id) {
+    case 'hut1': return [R('wood', 5)];
+    case 'hut2': return [R('wood', 8), R('stone', 4), C(inv.axe, 'axe', 'Steinaxt')];
+    case 'hut3': return [R('wood', 6), R('sail', 1), R('rope', 1), C(inv.axe, 'axe', 'Steinaxt')];
+    case 'fire': return [R('wood', 3), R('stone', 2)];
+    case 'plant': return [R('seeds', 1)];
+    case 'axe': return [R('wood', 2), R('stone', 2)];
+    case 'spear': return [R('wood', 3), R('stone', 1)];
+    case 'torch': return [R('wood', 1), C(fn, 'fire', 'am Feuer')];
+    case 'spear2': return [C(inv.spear >= 1, 'spear', 'Speer'), R('wood', 2), C(fn, 'fire', 'am Feuer')];
+    case 'spear3': return [C(inv.spear >= 1, 'spear', 'Speer'), R('wood', 1), R('flint', flintNeed), R('rope', 1)];
+    case 'club': return [R('wood', 2), R('stone', 4), R('fiber', 2)];
+    case 'shield': return [R('wood', 4), R('fiber', 2)];
+    case 'cloak': return [R('hide', 2), R('bone', 1), R('fiber', 1)];
+    case 'rope': return [{ alt: [R('fiber', 3), R('silk', 2)] }];
+    case 'bandage': return [R('silk', 2)];
+    case 'snare': return [R('wood', 1), R('fiber', 2)];
+  }
+  return [];
+}
+const costOk = c => c.alt ? c.alt.some(costOk) : c.cond ? c.ok : c.have >= c.n;
+function costChip(c, long) {
+  if (c.alt) return c.alt.map(a => costChip(a, long)).join('<i class="bor">oder</i>');
+  const ok = costOk(c);
+  return `<span class="bchip ${ok ? 'ok' : 'no'}" title="${c.lbl}"><img src="${iconURL(c.ic)}">${c.cond ? (long ? c.lbl : (ok ? '✓' : '✗')) : `${long ? c.lbl + ' ' : ''}<b>${Math.min(c.have, 99)}</b>/${c.n}`}</span>`;
+}
+function costMissing(id) {
+  return buildCost(id).filter(c => !costOk(c)).map(c => c.alt ? c.alt.map(a => `${a.n} ${a.lbl}`).join(' oder ') : c.cond ? c.lbl : `${c.n - c.have} ${c.lbl}`).join(', ');
+}
+/** Ort prüfen (für die Vorschau): dieselben Regeln wie vorher (nur an Land, Schlinge nur Wald/Lichtung/Moor), dazu kein Bauen in Bäume/Felsen. */
+function placeCheck(id, x, y) {
+  const P = PLACEABLE[id], z = zoneAt(x, y), res = { ok: true, why: '', info: '', col: '' };
+  const no = why => Object.assign(res, { ok: false, why });
+  if (isSolid(x, y) || [Z.POND, Z.SHALLOW, Z.OCEAN, Z.CAVE, Z.MASSIF].includes(z)) return no(z === Z.POND || z === Z.SHALLOW ? 'Nicht im Wasser – nur an Land.' : z === Z.CAVE ? 'Nicht in der Höhle – nur an Land.' : 'Nur an Land möglich.');
+  if (id === 'snare' && !LAND_ZONES.includes(z)) return no('Schlingen nur in Wald, Lichtung oder Moor.');
+  if (dist(x, y, S.player.x, S.player.y) > PLACE_REACH + 4) return no('Zu weit weg.');
+  for (const o of objects) {
+    if (o.animal || o.hidden || (o.type === 'shelter' && id.startsWith('hut'))) continue;
+    if (['grass', 'reed', 'fern', 'tracks', 'fish', 'mushroom', 'glow', 'flint', 'remains', 'drip'].includes(o.type)) continue;
+    let r = o.type === 'tree' || o.type === 'palm' ? (o.r || 10) * 0.7 : o.r || 0;
+    if (!r && ['shelter', 'fire', 'signal', 'blueberry', 'snare', 'crate', 'shipchest', 'spring', 'caveEntrance', 'den', 'warren', 'wreck', 'web', 'nest', 'vein', 'barrier', 'bush', 'rock'].includes(o.type)) r = o.type === 'wreck' ? 90 : o.type === 'shelter' ? 26 : (HIT[o.type] ? HIT[o.type][0] * 0.6 : 12);
+    if (r > 0 && Math.abs(o.x - x) < r + P.fp + 2 && Math.abs(o.y - y) < r + P.fp + 2 && dist(o.x, o.y, x, y) < r + P.fp) return no(`Zu dicht an: ${objName(o)}.`);
+  }
+  if (id.startsWith('hut')) { const q = shelterQuality(x, y, +id[3]); res.q = q; res.col = qCol(q); res.info = `Windschutz hier: ${Math.round(q * 100)} %${q < 0.5 ? ' – Sturmgefahr!' : ''}`; }
+  else if (id === 'plant') { const h = ZONES[z].hum; res.info = S.inv.kit ? `Feuchte hier: ${Math.round(h)} % – ${h >= BLUEBERRY_HUM ? 'passt!' : 'zu trocken'}` : 'Feuchte unbekannt (Messkoffer)'; res.col = !S.inv.kit ? '' : h >= BLUEBERRY_HUM ? '#5fe08f' : '#ffd166'; }
+  else if (id === 'fire') res.info = 'Wärmt und leuchtet im Umkreis';
+  else if (id === 'snare') res.info = `Kaninchen auf der Insel: ${S.eco.rabbits}`;
+  return res;
+}
+
+/* ----- Menü ----- */
+function buildMenu() {
+  const p = S.player;
+  if (p.inside) { toast('Verlasse zuerst den Unterschlupf.', 'rest'); return; }
+  if (PLACE.on) placeCancel(true);
+  const { opts, cur } = buildOptions();
+  const inv = S.inv, res = [['wood', inv.wood], ['stone', inv.stone], ['flint', inv.flint], ['fiber', inv.fiber], ['silk', inv.silk], ['hide', inv.hide], ['bone', inv.bone], ['seeds', inv.seeds], ['sail', inv.sail ? 1 : 0], ['rope', inv.rope]];
+  const bar = res.map(([k, v]) => `<span class="bres ${v > 0 ? '' : 'zero'}" title="${INV_DEF[k].n}"><img src="${iconURL(INV_DEF[k].ic)}"><b>${v}</b><i>${INV_DEF[k].n}</i></span>`).join('');
+  showModal(`<div class="bhead"><h2>${ico('shelter')} Bauen & Herstellen</h2></div>
+    <div class="bresbar">${bar}</div>
+    <div class="btabs" role="tablist">${BUILD_TABS.map((t, i) => `<button class="btab" data-t="${i}" role="tab"><img src="${iconURL(t.icon)}"><span>${t.name}</span><em></em></button>`).join('')}</div>
+    <div class="bwrap"><div><div class="bnote" id="bNote"></div><div class="bgrid" id="bGrid"></div></div><div class="bdet" id="bDet"></div></div>
+    <div class="bfoot">${isTouch ? 'Karte antippen → Details. Hütten & Feuer stellst du danach mit einer <b>Vorschau</b> auf.' : `<span class="key">1</span>–<span class="key">9</span> direkt bauen · <span class="key">←</span><span class="key">→</span> Reiter · <span class="key">↑</span><span class="key">↓</span> wählen · <span class="key">Enter</span> bauen · <span class="key">R</span>/<span class="key">Esc</span> schließen`} · Das Signalfeuer entzündest du direkt am Gipfel (${kt('{E}')}).</div>`, { wide: true });
+  $('modal').classList.add('buildmode');
+  const items = opts.filter(o => o.id);
+  const tabItems = t => items.filter(o => o.tab === t);
+  if (!tabItems(BUI.tab).length) BUI.tab = 0;
+  const note = cur ? `${ico(SHELTER_TIERS[cur.tier].icon)}<span>Dein Unterschlupf: <b>${SHELTER_TIERS[cur.tier].name}</b> · Windschutz <b style="color:${qCol(cur.quality)}">${Math.round(cur.quality * 100)} %</b>. Eine neue Hütte ersetzt ihn.</span>` : '';
+  const act = o => { if (!o || !o.ok) { sfx('nope'); const d = $('bDet'); if (d) { d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); } return; } if (PLACEABLE[o.id]) placeStart(o.id); else doBuild(o.id, items); };
+  const renderDet = () => {
+    const o = items.find(x => x.id === BUI.sel[BUI.tab]) || tabItems(BUI.tab)[0]; if (!o) return;
+    BUI.sel[BUI.tab] = o.id;
+    document.querySelectorAll('#bGrid .bcard').forEach(el => el.classList.toggle('sel', el.dataset.b === o.id));
+    const own = BUILD_OWN[o.id] && BUILD_OWN[o.id](S.inv), miss = costMissing(o.id), pl = !!PLACEABLE[o.id];
+    $('bDet').innerHTML = `<div class="bdh">${ico(o.icon)}<div><h3>${o.name}</h3><span class="btag ${pl ? 'pl' : ''}">${pl ? '◈ Mit Vorschau platzieren' : '⚒ Herstellen'}</span></div></div>
+      <div class="bdcost">${buildCost(o.id).map(c => costChip(c, true)).join('')}</div>
+      <div class="bdinfo">${o.info}</div>
+      <button class="mbtn bgo" id="bGo" ${o.ok ? '' : 'disabled'}>${o.ok ? (pl ? '◈ Platzieren' : '⚒ Herstellen') : own ? '✓ Hast du schon' : '✗ Fehlt: ' + (miss || 'Voraussetzung')}</button>`;
+    $('bGo').onclick = () => act(o);
+  };
+  const renderTab = () => {
+    document.querySelectorAll('.btab').forEach(b => { const t = +b.dataset.t, n = tabItems(t).filter(o => o.ok).length; b.classList.toggle('on', t === BUI.tab); b.querySelector('em').textContent = n ? n : ''; });
+    $('bNote').innerHTML = BUI.tab === 0 ? note : ''; $('bNote').style.display = BUI.tab === 0 && note ? '' : 'none';
+    $('bGrid').innerHTML = tabItems(BUI.tab).map((o, i) => {
+      const own = BUILD_OWN[o.id] && BUILD_OWN[o.id](S.inv), st = o.ok ? 'ok' : own ? 'own' : 'no';
+      return `<div class="bcard ${st}" data-b="${o.id}" style="--i:${i}" role="button" tabindex="-1">${isTouch ? '' : `<span class="bnum">${i + 1}</span>`}${PLACEABLE[o.id] ? '<span class="bpl" title="Wird mit Vorschau platziert">◈</span>' : ''}
+        <img class="bico" src="${iconURL(o.icon)}"><span class="bname">${o.name}</span><span class="bcost">${buildCost(o.id).map(c => costChip(c)).join('')}</span>
+        <span class="bstat">${o.ok ? 'Bereit' : own ? '✓ Hast du' : 'Fehlt etwas'}</span></div>`;
+    }).join('');
+    document.querySelectorAll('#bGrid .bcard').forEach(el => {
+      el.onclick = () => { if (BUI.sel[BUI.tab] === el.dataset.b && !isTouch && el.classList.contains('sel') && el._t && performance.now() - el._t < 400) { act(items.find(x => x.id === el.dataset.b)); return; } el._t = performance.now(); BUI.sel[BUI.tab] = el.dataset.b; renderDet(); sfx('tick'); if (isTouch && innerWidth < 760) $('bDet').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    });
+    renderDet();
+  };
+  document.querySelectorAll('.btab').forEach(b => b.onclick = () => { b.blur(); BUI.tab = +b.dataset.t; renderTab(); sfx('tick'); });
+  renderTab();
+  modalKeys = k => {
+    const list = tabItems(BUI.tab), i = list.findIndex(o => o.id === BUI.sel[BUI.tab]);
+    const m = /^(?:Digit|Numpad)([1-9])$/.exec(k);
+    if (m) { const o = list[+m[1] - 1]; if (o) { BUI.sel[BUI.tab] = o.id; renderDet(); act(o); } return; }
+    if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Tab') { BUI.tab = (BUI.tab + (k === 'ArrowLeft' ? BUILD_TABS.length - 1 : 1)) % BUILD_TABS.length; renderTab(); return; }
+    if (k === 'ArrowDown' || k === 'ArrowUp') { const j = clamp(i + (k === 'ArrowDown' ? 1 : -1), 0, list.length - 1); BUI.sel[BUI.tab] = list[j].id; renderDet(); return; }
+    if (k === 'Enter' || k === 'NumpadEnter' || k === 'KeyE') act(list[Math.max(0, i)]);
+  };
+}
+
+/* ----- Platzieren mit Hologramm ----- */
+function placeStart(id) {
+  if (modalOpen()) closeModal();
+  Object.assign(PLACE, { on: true, id, mode: 'auto', day: S.day, t0: gT, chk: null });
+  placeUpdate(); document.body.classList.add('placing'); placeBarRender(true); sfx('holo');
+  hintOnce('placeHolo', isTouch ? 'Das leuchtende Modell zeigt, wo gebaut wird. <b>Lauf herum</b> oder <b>tippe auf die Karte</b>, um den Ort zu wählen – dann „Bauen“.' : 'Das leuchtende Modell zeigt, wo gebaut wird. Mit der <b>Maus</b> oder durch Laufen den Ort wählen, dann <b>Klick</b> oder <span class="key">E</span>. <span class="key">Esc</span> bricht ab.', 'shelter');
+}
+function placeCancel(silent) {
+  if (!PLACE.on) return;
+  PLACE.on = false; document.body.classList.remove('placing'); placeBarRender();
+  if (!silent) { sfx('nope'); }
+}
+function placeUpdate() {
+  if (!PLACE.on) return;
+  const p = S.player, P = PLACEABLE[PLACE.id];
+  let x, y;
+  if (PLACE.mode === 'mouse') { x = cam.x + PLACE.mx / ZOOM; y = cam.y + PLACE.my / ZOOM; }
+  else if (PLACE.mode === 'tap') { x = PLACE.x; y = PLACE.y; }
+  else { x = p.x + Math.cos(p.dir) * P.dist; y = p.y + Math.sin(p.dir) * P.dist; }
+  const d = dist(x, y, p.x, p.y);
+  if (d > PLACE_REACH) { x = p.x + (x - p.x) / d * PLACE_REACH; y = p.y + (y - p.y) / d * PLACE_REACH; }
+  if (PLACE.mode === 'tap') { PLACE.x = x; PLACE.y = y; }
+  PLACE.gx = x; PLACE.gy = y;
+  PLACE.chk = placeCheck(PLACE.id, x, y);
+}
+function placeConfirm() {
+  if (!PLACE.on) return;
+  placeUpdate();
+  const { opts } = buildOptions(), items = opts.filter(o => o.id), o = items.find(x => x.id === PLACE.id), c = PLACE.chk;
+  if (!o || !o.ok) { toast(`Dir fehlt Material: ${costMissing(PLACE.id) || 'Voraussetzung'}.`, 'warn', 'warn'); placeCancel(); return; }
+  if (!c || !c.ok) { sfx('nope'); const b = $('placeBar'); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return; }
+  const at = { x: PLACE.gx, y: PLACE.gy };
+  PLACE.on = false; document.body.classList.remove('placing'); placeBarRender();
+  doBuild(o.id, items, at);
+}
+let placeBarKey = '';
+function placeBarRender(force) {
+  let b = $('placeBar');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'placeBar'; b.className = 'hidden'; document.body.appendChild(b);
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    b.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; if (t.dataset.a === 'ok') placeConfirm(); else if (t.dataset.a === 'menu') buildMenu(); else placeCancel(); });
+  }
+  if (!PLACE.on) { b.classList.add('hidden'); placeBarKey = ''; return; }
+  const c = PLACE.chk || { ok: false, why: '' }, o = PLACEABLE[PLACE.id];
+  const name = PLACE.id.startsWith('hut') ? SHELTER_TIERS[+PLACE.id[3]].name : { fire: 'Feuerstelle', plant: 'Heidelbeere', snare: 'Kaninchenschlinge' }[PLACE.id];
+  const icon = PLACE.id.startsWith('hut') ? SHELTER_TIERS[+PLACE.id[3]].icon : { fire: 'fire', plant: 'plant', snare: 'snare' }[PLACE.id];
+  const txt = c.ok ? `<span class="pok">✓ Passt hier</span>${c.info ? ` · <span style="color:${c.col || 'inherit'}">${c.info}</span>` : ''}` : `<span class="pno">✗ ${c.why}</span>`;
+  const key = PLACE.id + '|' + c.ok + '|' + txt + '|' + isTouch;
+  if (!force && key === placeBarKey) return; placeBarKey = key;
+  b.className = c.ok ? 'ok' : 'no';
+  b.innerHTML = `<img class="pico" src="${iconURL(icon)}"><div class="ptx"><b>${name}</b><span>${txt}</span><small>${isTouch ? 'Laufen oder auf die Karte tippen = Ort wählen' : 'Maus/Laufen = Ort wählen · Klick oder <span class="key">E</span> = bauen · <span class="key">Esc</span> = abbrechen'}</small></div>
+    <button class="pbtn pm" data-a="menu" title="Zurück zum Bau-Menü">☰</button><button class="pbtn px" data-a="x" title="Abbrechen (Esc)">✕</button><button class="pbtn pok2" data-a="ok" ${c.ok ? '' : 'aria-disabled="true"'}>✓ Bauen</button>`;
+  void o;
+}
+function drawPlacement() {
+  if (!PLACE.on) return;
+  const c = PLACE.chk; if (!c) return;
+  const x = PLACE.gx, y = PLACE.gy, P = PLACEABLE[PLACE.id], ok = c.ok, rgb = ok ? '95,224,170' : '255,96,112';
+  const pulse = 0.5 + 0.5 * Math.sin(gT * 4), appear = clamp((gT - PLACE.t0) / 0.25, 0, 1);
+  ctx.save();
+  // Bodenmarke: gestrichelter, wandernder Ring + Reichweite
+  ctx.beginPath(); ctx.ellipse(x, y + 2, (P.fp + 10) * appear, (P.fp + 10) * 0.55 * appear, 0, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(${rgb},${0.14 + 0.08 * pulse})`; ctx.fill();
+  ctx.setLineDash([7, 5]); ctx.lineDashOffset = -gT * 18; ctx.strokeStyle = `rgba(${rgb},.95)`; ctx.lineWidth = 2.2; ctx.stroke(); ctx.setLineDash([]);
+  // Linie vom Spieler zur Vorschau
+  ctx.beginPath(); ctx.moveTo(S.player.x, S.player.y); ctx.lineTo(x, y); ctx.strokeStyle = `rgba(${rgb},.35)`; ctx.lineWidth = 1.5; ctx.setLineDash([3, 6]); ctx.stroke(); ctx.setLineDash([]);
+  // Durchscheinendes Modell (Hologramm)
+  const g = PLACE.id.startsWith('hut') ? { type: 'shelter', tier: +PLACE.id[3], x, y, quality: c.q || 0.5, r: 0 }
+    : PLACE.id === 'fire' ? { type: 'fire', x, y, fuel: 60, r: 0 } : PLACE.id === 'plant' ? { type: 'blueberry', x, y, growth: 0.6, stress: 0, dead: false, r: 0 } : { type: 'snare', x, y, catch: false, r: 0 };
+  ctx.globalAlpha = (0.55 + 0.15 * pulse) * appear;
+  const hasF = 'filter' in ctx;
+  if (hasF) ctx.filter = (ok ? 'grayscale(1) sepia(1) hue-rotate(110deg) saturate(2.6) brightness(1.3)' : 'grayscale(1) sepia(1) hue-rotate(-45deg) saturate(4) brightness(1.1)') + ` drop-shadow(0 0 ${(3 / ZOOM).toFixed(1)}px rgb(${rgb}))`;
+  try { const f = DRAW[g.type]; if (f) f(g); } catch (e) { /* Vorschau darf nie das Spiel stoppen */ }
+  if (hasF) ctx.filter = 'none';
+  // Lichtsäule + Scanlinie
+  const H = P.type === 'shelter' ? 70 : P.type === 'fire' ? 40 : 28, W = P.fp + 14;
+  ctx.globalAlpha = appear; ctx.globalCompositeOperation = 'lighter';
+  const rg = ctx.createRadialGradient(x, y - H * 0.35, 2, x, y - H * 0.35, H * 0.8); rg.addColorStop(0, `rgba(${rgb},.22)`); rg.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(x, y - H * 0.35, W * 1.2, H * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+  for (let i = 0; i < 2; i++) {                                              // aufsteigende Scan-Ringe
+    const ph = (gT * 0.7 + i * 0.5) % 1, ry = y + 2 - ph * H;
+    ctx.beginPath(); ctx.ellipse(x, ry, W * (1 - ph * 0.35), W * 0.42 * (1 - ph * 0.35), 0, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${rgb},${0.55 * (1 - ph)})`; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  // kleines Schild über der Vorschau
+  const fs = 13 / ZOOM * (window.SETTINGS && SETTINGS.uiScale ? 1 : 1), label = ok ? (c.info ? c.info.split(' – ')[0] : '✓ Passt') : c.why;
+  ctx.font = `800 ${fs}px system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(label).width + 14 / ZOOM, ly = y - H - 10 / ZOOM - 4 * pulse;
+  ctx.fillStyle = 'rgba(10,22,30,.82)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - tw / 2, ly - fs * 0.85, tw, fs * 1.7, fs * 0.6); else ctx.rect(x - tw / 2, ly - fs * 0.85, tw, fs * 1.7); ctx.fill();
+  ctx.strokeStyle = `rgba(${rgb},.9)`; ctx.lineWidth = 1.5 / ZOOM; ctx.stroke();
+  ctx.fillStyle = ok ? (c.col || '#7ff0c4') : '#ff8a96'; ctx.fillText(label, x, ly + 0.5);
+  ctx.restore();
+}
+/* Eingaben während des Platzierens (erst nach dem Laden des Hauptskripts verdrahten: cvs entsteht weiter unten) */
+setTimeout(() => {
+window.addEventListener('keydown', e => {
+  if (!PLACE.on || modalOpen() || e.repeat) return;
+  if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); placeCancel(); }
+  else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); e.stopImmediatePropagation(); placeConfirm(); }
+  else if (e.code === 'KeyR') { e.preventDefault(); e.stopImmediatePropagation(); buildMenu(); }
+}, true);
+cvs.addEventListener('pointermove', e => { if (PLACE.on && e.pointerType === 'mouse') { PLACE.mode = 'mouse'; PLACE.mx = e.clientX; PLACE.my = e.clientY; } });
+cvs.addEventListener('contextmenu', e => { if (PLACE.on) { e.preventDefault(); placeCancel(); } });
+window.addEventListener('pointerup', e => {
+  if (!PLACE.on || e.target !== cvs || !ptrDown || modalOpen()) return;
+  if (dist(ptrDown.x, ptrDown.y, e.clientX, e.clientY) > 14 || performance.now() - ptrDown.t > 600) return;
+  ptrDown = null;                                                            // normales Antippen/Klicken (Benutzen, Angriff) unterdrücken
+  if (e.pointerType === 'mouse') { if (e.button === 0) { PLACE.mode = 'mouse'; PLACE.mx = e.clientX; PLACE.my = e.clientY; placeConfirm(); } }
+  else { PLACE.mode = 'tap'; PLACE.x = cam.x + e.clientX / ZOOM; PLACE.y = cam.y + e.clientY / ZOOM; placeUpdate(); placeBarRender(); sfx('tick'); }
+}, true);
+}, 0);
+/** Jedes Bild: Vorschau nachführen, bei Tageswechsel/Hütte/Ende abbrechen */
+function placeTick() {
+  if (!PLACE.on) return;
+  try { const b = $('placeBar'), inv = $('inv'); if (b && inv) { const r = inv.getBoundingClientRect(), bt = r.height ? Math.round(innerHeight - r.top + 10) + 'px' : ''; if (b.style.bottom !== bt) b.style.bottom = bt; } } catch (e) {}
+  if (!S.running || S.over || S.player.inside || S.day !== PLACE.day) { placeCancel(true); return; }
+  if (PLACE.mode === 'tap' && S.player.moving && dist(PLACE.x, PLACE.y, S.player.x, S.player.y) > PLACE_REACH) PLACE.mode = 'auto';
+  placeUpdate(); placeBarRender();
+}
+
+/* ----- Bau-Animation (wächst aus dem Boden, Staub, Hammerschläge, Funkeln) – nur Anzeige, wird nicht gespeichert ----- */
+const BANIM = new Map();
+function startBuildAnim(o) {
+  BANIM.set(o, gT);
+  const calm = document.body.classList.contains('calm');
+  burst(o.x, o.y, 'dust', calm ? 6 : 16);
+  sfx('build');
+}
+const easeBack = k => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+setTimeout(() => ['shelter', 'fire', 'blueberry', 'snare'].forEach(t => {
+  const f = DRAW[t]; if (!f) return;
+  DRAW[t] = function (o) {
+    const t0 = BANIM.get(o); if (t0 === undefined) return f.call(this, o);
+    const dur = document.body.classList.contains('calm') ? 0.35 : 0.9, k = (gT - t0) / dur;
+    if (k >= 1) { BANIM.delete(o); burst(o.x, o.y - (t === 'shelter' ? 30 : 10), 'star', t === 'shelter' ? 12 : 7); return f.call(this, o); }
+    const s = easeBack(clamp(k, 0, 1));
+    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(0.75 + 0.25 * Math.min(1, s), Math.max(0.02, s)); ctx.translate(-o.x, -o.y);
+    ctx.globalAlpha = clamp(k * 3, 0, 1); f.call(this, o); ctx.restore();
+    if (Math.random() < 0.35) burst(o.x + rand(-20, 20), o.y + rand(-4, 4), 'dust', 1);
+  };
+}), 0);
 
 /* ---------- Aufgaben in Etappen: Sind alle Aufgaben einer Etappe erledigt, kommen die nächsten ---------- */
 const stageMeals = () => S.flags.meals - (S.stageMealsStart || 0);
@@ -1635,6 +1989,7 @@ function render(dt) {
   drawParticles(dt);
   // 4. Abzeichen (Icons) für Objekte in der Nähe + Markierung des Interaktionsziels
   drawBadges(vis);
+  if (PLACE.on) drawPlacement();                 // 2.2.5: Hologramm-Vorschau beim Bauen (über den Abzeichen)
   drawWorldWeather();
   ctx.restore();
 
@@ -4163,6 +4518,11 @@ function sfx(name) {
     case 'pickup': tone(660, 990, 0.1, 'sine', 0.1); break;
     case 'pop': tone(500, 900, 0.07, 'sine', 0.12); break;
     case 'craft': for (let i = 0; i < 3; i++) { hiss(0.05, 'bandpass', 1200, 0, 0.25, i * 0.12, 2); tone(220, 160, 0.06, 'triangle', 0.12, i * 0.12); } break;
+    case 'build': for (let i = 0; i < 3; i++) { tone(190, 120, 0.07, 'triangle', 0.3, i * 0.2); hiss(0.04, 'bandpass', 1600, 0, 0.22, i * 0.2, 3); } [523, 784, 1046].forEach((f, i) => tone(f, f * 1.01, 0.18, 'sine', 0.07, 0.68 + i * 0.07)); break;
+    case 'crafted': [660, 880].forEach((f, i) => tone(f, f, 0.12, 'triangle', 0.08, 0.3 + i * 0.08)); break;
+    case 'holo': tone(420, 1100, 0.22, 'sine', 0.06); tone(840, 1400, 0.18, 'sine', 0.03, 0.08); break;
+    case 'nope': tone(220, 150, 0.14, 'square', 0.05); break;
+    case 'tick': tone(1200, 1000, 0.03, 'sine', 0.04); break;
     case 'burn': hiss(0.7, 'lowpass', 400, 2500, 0.25); break;
     case 'win': [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.1, i * 0.11)); break;
     case 'eat': hiss(0.08, 'lowpass', 600, 0, 0.18); hiss(0.08, 'lowpass', 600, 0, 0.18, 0.15); break;
@@ -4466,8 +4826,8 @@ function bioBuildOptions(inv, land, fireNear) {
       info: 'Für den Feuerstein-Speer oder die Pfahlhütte. Spinnenseide ist reißfester als Stahl gleicher Dicke.' },
     { id: 'bandage', icon: 'bandage', name: 'Seidenverband', cost: '2 Spinnenseide', ok: inv.silk >= 2,
       info: `Heilt +30 Gesundheit (${kt('{V}')}). Seide gibt es an Spinnennetzen – die Netzspinnen verteidigen sie.` },
-    { id: 'snare', icon: 'snare', name: 'Kaninchenschlinge', cost: '1 Holz + 2 Fasern', ok: land && LAND_ZONES.includes(z) && inv.wood >= 1 && inv.fiber >= 2 && snares < 3,
-      info: (snares >= 3 ? '<span class="neg">(höchstens 3 Schlingen)</span> ' : '') + (LAND_ZONES.includes(z) ? '' : '<span class="neg">(nur in Wald, Lichtung oder Moor)</span> ') + 'Fängt über Nacht Kaninchen – je mehr Kaninchen es gibt, desto öfter. Hungrige Wölfe plündern Schlingen!' }
+    { id: 'snare', icon: 'snare', name: 'Kaninchenschlinge', cost: '1 Holz + 2 Fasern', ok: inv.wood >= 1 && inv.fiber >= 2 && snares < 3,
+      info: (snares >= 3 ? '<span class="neg">(höchstens 3 Schlingen)</span> ' : '') + (LAND_ZONES.includes(z) ? '' : '<span class="neg">(nur in Wald, Lichtung oder Moor – dort aufstellen)</span> ') + 'Fängt über Nacht Kaninchen – je mehr Kaninchen es gibt, desto öfter. Hungrige Wölfe plündern Schlingen!' }
   ];
 }
 function bioBuild(id, inv, bx, by) {
@@ -4765,6 +5125,7 @@ function frame(now) {
     if (S.running && !S.paused && !S.over) update(dt);
     tutUpdate(dt);
     updateCamera(dt, false);
+    placeTick();
     render(dt);
     audioUpdate(dt);
     hudTimer -= dt; if (hudTimer <= 0) { hudTimer = 0.1; updateHUD(); drawMinimap(); updateTouchUI(); if (!document.querySelector('[data-tip]:hover')) worldTooltip(); }
@@ -4787,7 +5148,7 @@ function frame(now) {
      SI_SAVE.version             Spielversion
    Alles, was direkt in S liegt, wird ohnehin mitgespeichert.
    ===================================================================== */
-const GAME_VERSION = '2.2.4';
+const GAME_VERSION = '2.2.5';
 const SAVE_KEY = 'si_save', BAK_KEY = 'si_save_bak', SAVE_FMT = 1, SET_KEY = 'si_settings', AUTOSAVE_SEC = 5;
 const SETTINGS = { sound: true, font: 1, calm: false, joy: 'float' };
 let saveExt = {}, saveBroken = false, saveFailed = false, autosaveT = 0, saveRestoredBak = false;
