@@ -2933,7 +2933,7 @@ function showLegend() {
     sec('Zonen (Farben)', [Z.BEACH, Z.FOREST, Z.CLEARING, Z.MOOR, Z.POND, Z.MOUNTAIN, Z.PEAK, Z.CAVE, Z.SHALLOW, Z.OCEAN].map(sw)) +
     sec('Lebensanzeigen', [it('heart', 'Gesundheit', 'Sinkt im Pessimum, steigt im Optimum'), it('thermo', 'Körpertemperatur', 'Optimum 36,4–37,6 °C'), it('drop', 'Wasser', 'Nur Süßwasser trinken!'), it('bolt', 'Energie', 'Essen & Schlafen'), it('bubble', 'Sauerstoff', 'Tauchen & Höhle')]) +
     sec('Abiotische Faktoren', [it('sun', 'Licht', 'Pflanzenwachstum, Sicht'), it('thermo', 'Temperatur', 'Körperwärme, Tieraktivität'), it('humidity', 'Wasser/Feuchtigkeit', 'Verteilung von Pflanzen & Tieren'), it('wind', 'Wind', 'Kühlt aus, zerstört Unterschlüpfe'), it('salt', 'Salzgehalt', 'Meer- vs. Süßwasser'), it('bubble', 'Sauerstoff', 'Luft in Höhlen, gelöst im Wasser')]) +
-    sec('Objekte', [it('palm', 'Kokospalme', 'Kokosnüsse (E)'), it('tree', 'Baum', 'Holz sammeln (E)'), it('bush', 'Beerenstrauch', 'Beeren nur bei genug Licht'), it('rock', 'Kalkfels', 'Steine sammeln (E)'), it('spring', 'Quelle', 'Süßwasser'), it('drip', 'Tropfwasser', 'Süßwasser in der Höhle'), it('crate', 'Strandgut-Kiste', 'Messkoffer & Samen'), it('cave', 'Höhleneingang', 'Wenig Sauerstoff innen'), it('flint', 'Feuerstein', 'Für das Signalfeuer'), it('signal', 'Signalfeuer-Platz', 'Auf dem Gipfel'), it('shelter', 'Blätterhütte', 'Einfacher Windschutz, Schlafplatz'), it('hut', 'Holzhütte', 'Besserer Wind- und Regenschutz'), it('hut2', 'Pfahlhütte mit Segeltuch', 'Beste Isolierung'), it('wreck', 'Schiffswrack', 'Planken (Holz) & Schiffskiste'), it('shipchest', 'Schiffskiste', 'Segeltuch, Seil, Feldflasche'), it('axe', 'Steinaxt', 'Werkzeug & Waffe'), it('spear', 'Speer', 'Waffe & Fischspeer'), it('torch', 'Fackel', 'Lichtquelle'), it('bottle', 'Feldflasche', '3 Schlucke Süßwasser'), it('fire', 'Feuerstelle', 'Wärme & Licht'), it('fern', 'Farn', 'Zeigt Feuchte & Schatten'), it('reed', 'Schilf', 'Zeigt nassen Boden'), it('blueberry', 'Heidelbeere', 'Braucht sauren Boden')]) +
+    sec('Objekte', [it('palm', 'Kokospalme', 'Kokosnüsse (E)'), it('tree', 'Baum', 'Holz sammeln (E)'), it('bush', 'Beerenstrauch', 'Beeren nur bei genug Licht'), it('rock', 'Kalkfels', 'Steine sammeln (E)'), it('spring', 'Quelle', 'Süßwasser'), it('drip', 'Tropfwasser', 'Süßwasser in der Höhle'), it('crate', 'Strandgut-Kiste', 'Messkoffer & Samen'), it('cave', 'Höhleneingang', 'Wenig Sauerstoff innen'), it('flint', 'Feuerstein', 'Für das Signalfeuer'), it('signal', 'Signalfeuer-Platz', 'Auf dem Gipfel'), it('shelter', 'Blätterhütte', 'Einfacher Windschutz, Schlafplatz'), it('hut', 'Holzhütte', 'Besserer Wind- und Regenschutz'), it('hut2', 'Pfahlhütte mit Segeltuch', 'Beste Isolierung'), it('wreck', 'Schiffswrack', 'Planken (Holz) & Schiffskiste'), it('shipchest', 'Schiffskiste', 'Segeltuch, Seil, Feldflasche'), it('drift', 'Treibgut', 'Wird nach und nach angespült: Nützliches & Müll'), it('axe', 'Steinaxt', 'Werkzeug & Waffe'), it('spear', 'Speer', 'Waffe & Fischspeer'), it('torch', 'Fackel', 'Lichtquelle'), it('bottle', 'Feldflasche', '3 Schlucke Süßwasser'), it('fire', 'Feuerstelle', 'Wärme & Licht'), it('fern', 'Farn', 'Zeigt Feuchte & Schatten'), it('reed', 'Schilf', 'Zeigt nassen Boden'), it('blueberry', 'Heidelbeere', 'Braucht sauren Boden')]) +
     sec('Tiere', [it('crab', 'Strandkrabbe', 'Salztolerant (euryhalin)'), it('frog', 'Frosch', 'Braucht hohe Luftfeuchte'), it('lizard', 'Eidechse', 'Wechselwarm, braucht Wärme'), it('fish', 'Fisch', 'Braucht gelösten Sauerstoff')]) +
     sec('Wetter-Ereignisse', Object.values(EVENTS).map(e => it(e.icon, e.name, e.desc.split('.')[0] + '.'))) +
     sec('Karte', [it('player', 'Du', 'Weißer Pfeil auf der Minimap'), it('task', 'Aufgabenziel', 'Gelber Ring/Pfeil zeigt dorthin'), it('layers', 'Faktor-Ansicht (T)', 'Färbt die Karte nach einem Faktor')]) +
@@ -5446,7 +5446,7 @@ function frame(now) {
      SI_SAVE.version             Spielversion
    Alles, was direkt in S liegt, wird ohnehin mitgespeichert.
    ===================================================================== */
-const GAME_VERSION = '2.3.1';
+const GAME_VERSION = '2.4.0';
 const SAVE_KEY = 'si_save', BAK_KEY = 'si_save_bak', SAVE_FMT = 1, SET_KEY = 'si_settings', AUTOSAVE_SEC = 5;
 const SETTINGS = { sound: true, font: 1, calm: false, joy: 'float' };
 let saveExt = {}, saveBroken = false, saveFailed = false, autosaveT = 0, saveRestoredBak = false;
@@ -8379,6 +8379,358 @@ body.calm #toasts .toast{transition:none;animation:none!important}
       const s = easeBack(clamp(k, 0, 1));
       ctx.save(); ctx.translate(o.x, o.y); ctx.scale(0.75 + 0.25 * Math.min(1, s), Math.max(0.02, s)); ctx.translate(-o.x, -o.y);
       ctx.globalAlpha = clamp(k * 3, 0, 1); f(o); ctx.restore();
+    };
+  }
+})();
+</script>
+<script id="driftJS">
+/* =====================================================================
+   16  TREIBGUT (2.4.0): Nach und nach spülen Meer und Wind Dinge an den Strand –
+       nützliche (Treibholz, Kokosnuss, Tau, Fischernetz, Wasserfass, Verbandsdose,
+       Treibgut-Kiste) und unnütze (Plastikmüll, einzelner Schuh, Tang, zerbrochene Kiste).
+   ---------------------------------------------------------------------
+   Eigener Block: hüllt newState, selectSlot, updateWorld, bioNewDay, bioInteraction, bioBadge.
+   Neue Objekte (in objects, werden mitgespeichert): type 'drift…' mit {drift:true, born, sx, sy, …}
+   Neue Daten: S.drift {nextH, total, trash, kinds:{}}  ·  neuer Gegenstand S.inv.ration (Schiffszwieback)
+   Balancing: morgens 1–2 Funde (Sturm 3–4), tagsüber etwa alle 3,5–6 Spielstunden einer,
+   höchstens 10 gleichzeitig. Nützliches treibt nach 3 Tagen wieder weg, Tang zersetzt sich
+   nach 2 Tagen, Plastik bleibt liegen (höchstens 7 Stück).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const MAX_DRIFT = 8, MAX_TRASH = 4;     // Müll zählt nicht zum Höchstwert der übrigen Funde
+  const calm = () => document.body.classList.contains('calm');
+  const ANIM = new WeakMap();          // Anspül-Animation (nicht gespeichert)
+
+  /* ---------- Neuer Gegenstand: Schiffszwieback ---------- */
+  if (!INV.some(r => r[0] === 'ration')) INV.push(['ration', 'ration', 'Schiffszwieback']);
+  INV_DEF.ration = { ic: 'ration', n: 'Schiffszwieback' };
+  INV_TIP.ration = 'Harter, trockener Zwieback aus einer Treibgut-Kiste: verdirbt nicht. Zahl drücken oder antippen = essen (+18 Energie).';
+
+  const freshDrift = () => ({ nextH: 9.5, total: 0, trash: 0, kinds: {}, first: false });
+  const _newState = newState;
+  newState = function () { const s = _newState.apply(this, arguments); s.inv.ration = 0; s.drift = freshDrift(); return s; };
+  const fixState = () => {
+    if (!S) return;
+    if (S.inv && !(S.inv.ration >= 0)) S.inv.ration = 0;
+    if (!S.drift || typeof S.drift !== 'object') S.drift = freshDrift();
+    const d = S.drift;
+    if (!(d.nextH >= 0)) d.nextH = Math.max(9.5, (S.hour || 6) + 1);
+    if (!(d.total >= 0)) d.total = 0; if (!(d.trash >= 0)) d.trash = 0; if (!d.kinds || typeof d.kinds !== 'object') d.kinds = {};
+  };
+  try { SI_SAVE.onLoad(fixState); } catch (e) {}
+
+  const _selectSlot = selectSlot;
+  selectSlot = function (i) {
+    try { syncSlots(); if (S.slots[i] === 'ration') { eatRation(); return; } } catch (e) {}
+    return _selectSlot.apply(this, arguments);
+  };
+  function eatRation() {
+    fixState(); if (S.inv.ration <= 0) return;
+    S.inv.ration--; eat('Schiffszwieback', 18, 0);
+    learn('ration', 'Zwieback ist zweimal gebacken und fast <b>wasserfrei</b>. Ohne Wasser können Bakterien und Schimmelpilze nicht wachsen – deshalb nahmen Seefahrer ihn als Vorrat für monatelange Reisen mit. Er macht aber durstig: Trink etwas dazu!');
+  }
+
+  /* ---------- Symbole (32×32) ---------- */
+  Object.assign(ICONS, {
+    drift(c) { c.beginPath(); c.moveTo(1, 24); for (let x = 1; x <= 31; x += 5) c.quadraticCurveTo(x + 2.5, 20, x + 5, 24); c.lineTo(31, 31); c.lineTo(1, 31); c.closePath(); P(c, '#4fb3d9'); poly(c, [8, 21, 10, 8, 24, 6, 25, 20]); P(c, '#b57a3c'); c.beginPath(); c.moveTo(9, 14); c.lineTo(24, 13); P(c, null, '#6b4220', 1.5); c.beginPath(); c.moveTo(10, 9); c.lineTo(24, 19); P(c, null, '#6b4220', 1.5); },
+    ration(c) { [[4, 9], [15, 12], [8, 18]].forEach(([x, y], i) => { rrect(c, x, y, 13, 10, 2.5); P(c, grad(c, 0, y, 0, y + 10, ['#f0cf8c', '#c99a4e'])); [[3, 3], [9, 3], [6, 7]].forEach(([dx, dy]) => { circ(c, x + dx + (i % 2), y + dy, 0.9); P(c, '#8a6430', null); }); }); },
+    barrel(c) { c.beginPath(); c.moveTo(9, 4); c.quadraticCurveTo(4, 16, 9, 28); c.lineTo(23, 28); c.quadraticCurveTo(28, 16, 23, 4); c.closePath(); P(c, grad(c, 0, 0, 32, 0, ['#7a4f28', '#b57a3c', '#7a4f28'])); [8, 16, 24].forEach(y => { c.beginPath(); c.moveTo(6.5, y); c.lineTo(25.5, y); P(c, null, '#555', 2); }); },
+    net(c) { c.strokeStyle = '#2e8b83'; c.lineWidth = 1.6; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(4 + i * 6, 5); c.quadraticCurveTo(8 + i * 5, 16, 3 + i * 6, 28); c.stroke(); c.beginPath(); c.moveTo(3, 5 + i * 6); c.quadraticCurveTo(16, 8 + i * 5, 29, 4 + i * 6); c.stroke(); } circ(c, 25, 8, 4); P(c, '#ff8a3d', OL, 1.5); circ(c, 8, 24, 3.5); P(c, '#ff8a3d', OL, 1.5); },
+    plastic(c) { rrect(c, 11, 9, 10, 20, 3); P(c, 'rgba(110,190,240,.85)'); rrect(c, 13, 4, 6, 6, 1); P(c, '#1e88e5'); c.beginPath(); c.moveTo(13, 15); c.lineTo(19, 15); P(c, null, '#e3f2fd', 2); poly(c, [3, 20, 9, 17, 10, 29, 2, 28]); P(c, '#eceff1', OL, 1.4); poly(c, [22, 18, 30, 21, 28, 29, 21, 28]); P(c, '#ef5350', OL, 1.4); },
+    shoe(c) { c.beginPath(); c.moveTo(4, 22); c.quadraticCurveTo(4, 13, 12, 14); c.lineTo(17, 9); c.quadraticCurveTo(22, 7, 23, 13); c.quadraticCurveTo(30, 16, 29, 23); c.lineTo(4, 25); c.closePath(); P(c, '#5c6bc0'); rrect(c, 3, 23, 27, 4, 2); P(c, '#eeeeee'); [[14, 13], [17, 12], [20, 12]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 1, y + 2); c.lineTo(x + 2, y - 1); P(c, null, '#fff', 1.2); }); },
+    seaweed(c) { [['#556b2f', 6], ['#6b8e23', 13], ['#3e5a24', 20], ['#7a6a2a', 26]].forEach(([col, x], i) => { c.beginPath(); c.moveTo(x, 30); c.bezierCurveTo(x - 6, 22, x + 6, 14, x - 1 + i, 4); P(c, null, OL, 4.2); c.beginPath(); c.moveTo(x, 30); c.bezierCurveTo(x - 6, 22, x + 6, 14, x - 1 + i, 4); P(c, null, col, 2.4); }); },
+    tin(c) { rrect(c, 5, 9, 22, 17, 3); P(c, grad(c, 0, 9, 0, 26, ['#ef5350', '#b71c1c'])); rrect(c, 5, 7, 22, 4, 2); P(c, '#cfd8dc'); rrect(c, 13.5, 12, 5, 12, 1); P(c, '#fff', null); rrect(c, 10, 15.5, 12, 5, 1); P(c, '#fff', null); },
+    brokencrate(c) { poly(c, [4, 27, 6, 14, 14, 16, 12, 27]); P(c, '#9c6a36'); poly(c, [15, 28, 17, 12, 26, 9, 28, 27]); P(c, '#b57a3c'); poly(c, [6, 9, 18, 4, 19, 7, 7, 12]); P(c, '#c58a4a'); c.beginPath(); c.moveTo(18, 14); c.lineTo(26, 24); P(c, null, '#6b4220', 1.5); }
+  });
+
+  /* ---------- Die Funde ----------
+     w = Gewicht (Häufigkeit), ws = Gewicht bei Sturm. good = nützlich. */
+  const KINDS = {
+    driftwood: { name: 'Treibholz', icon: 'plank', good: true, w: 20, ws: 22, info: 'Vom Meer glatt geschliffenes Holz. Trocknet in der Sonne schnell.', label: 'Treibholz aufsammeln (+2 Holz)' },
+    driftcoco: { name: 'Angespülte Kokosnuss', icon: 'coconut', good: true, w: 11, ws: 8, info: 'Kokosnüsse schwimmen – die faserige Hülle ist voller Luft.', label: 'Angespülte Kokosnuss essen' },
+    driftrope: { name: 'Tauende', icon: 'rope', good: true, w: 7, ws: 8, info: 'Ein Stück Schiffstau, noch gut zu gebrauchen.', label: 'Tauende aufheben (+1 Seil)' },
+    driftnet: { name: 'Altes Fischernetz', icon: 'net', good: true, w: 7, ws: 8, info: 'Ein verlorenes Netz („Geisternetz“). Die Kunststofffasern lassen sich weiterverwenden.', label: 'Fischernetz zerlegen (+3 Fasern)' },
+    driftbarrel: { name: 'Wasserfass', icon: 'barrel', good: true, w: 4, ws: 6, info: 'Ein verschlossenes Fass aus einem Schiff. Darin: Süßwasser!', label: '' },
+    drifttin: { name: 'Verbandsdose', icon: 'tin', good: true, w: 3, ws: 4, info: 'Eine wasserdichte Blechdose mit rotem Kreuz.', label: 'Verbandsdose öffnen (+1 Verband)' },
+    driftcrate: { name: 'Treibgut-Kiste', icon: 'crate', good: true, w: 8, ws: 14, info: 'Eine Kiste, die das Meer an Land geworfen hat. Was mag darin sein?', label: 'Treibgut-Kiste öffnen' },
+    driftbroken: { name: 'Zerbrochene Kiste', icon: 'brokencrate', good: false, w: 7, ws: 10, info: 'Von den Wellen zerschlagen.', label: 'Zerbrochene Kiste durchsuchen' },
+    driftplastic: { name: 'Plastikmüll', icon: 'plastic', good: false, w: 15, ws: 12, info: 'Flaschen, Tüten, Deckel – nutzlos. Plastik zersetzt sich im Meer nicht.', label: 'Plastikmüll aufsammeln (nutzlos)' },
+    driftshoe: { name: 'Einzelner Schuh', icon: 'shoe', good: false, w: 5, ws: 4, info: 'Ein einzelner Turnschuh. Ohne den zweiten leider nutzlos.', label: 'Schuh wegräumen (nutzlos)' },
+    driftweed: { name: 'Angespülter Tang', icon: 'seaweed', good: false, w: 13, ws: 16, info: 'Braunalgen aus dem Meer. Nicht essbar.', label: 'Tang untersuchen' }
+  };
+  const isDrift = o => !!(o && o.drift && KINDS[o.type]);
+  const driftObjs = () => objects.filter(isDrift);
+  const isTrash = t => t === 'driftplastic' || t === 'driftshoe';
+
+  /* ---------- Wo kann etwas anlanden? Strand direkt am Flachwasser ---------- */
+  let SPOTS = null;
+  function spots() {
+    if (SPOTS) return SPOTS;
+    SPOTS = [];
+    const wreck = objects.find(o => o.type === 'wreck');
+    for (let y = 30; y < WORLD_H - 30; y += 22) for (let x = 30; x < WORLD_W - 30; x += 22) {
+      if (rawZoneAt(x, y) !== Z.BEACH) continue;
+      let sx = 0, sy = 0, n = 0;
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); const z = rawZoneAt(x + c * 34, y + s * 34); if (z === Z.SHALLOW || z === Z.OCEAN) { sx += c; sy += s; n++; } }
+      if (!n || n > 7) continue;                                // braucht Wasser in der Nähe, aber nicht mitten auf einer Landzunge
+      if (wreck && dist(x, y, wreck.x, wreck.y) < 150) continue;
+      const L = Math.hypot(sx, sy) || 1;
+      SPOTS.push({ x, y, sx: sx / L, sy: sy / L });
+    }
+    return SPOTS;
+  }
+  function freeSpot(near) {
+    const L = spots(); if (!L.length) return null;
+    for (let tries = 0; tries < 60; tries++) {
+      let c;
+      if (near && tries < 40) { const pool = L.filter(s => { const d = dist(s.x, s.y, near.x, near.y); return d > 220 && d < 750; }); if (!pool.length) { near = null; continue; } c = pool[Math.random() * pool.length | 0]; }
+      else c = L[Math.random() * L.length | 0];
+      const x = c.x + rand(-8, 8), y = c.y + rand(-8, 8);
+      if (rawZoneAt(x, y) !== Z.BEACH) continue;
+      if (objects.some(o => Math.abs(o.x - x) < 60 && Math.abs(o.y - y) < 60 && dist(o.x, o.y, x, y) < (o.drift ? 70 : 40))) continue;
+      if (dist(x, y, S.player.x, S.player.y) < 90) continue;
+      return { x, y, sx: c.sx, sy: c.sy };
+    }
+    return null;
+  }
+  function pickKind(storm) {
+    const trashFull = driftObjs().filter(o => isTrash(o.type)).length >= MAX_TRASH;
+    const list = Object.entries(KINDS).filter(([t]) => !(trashFull && isTrash(t)));
+    let sum = 0; for (const [, k] of list) sum += storm ? k.ws : k.w;
+    let r = Math.random() * sum;
+    for (const [t, k] of list) { r -= storm ? k.ws : k.w; if (r <= 0) return t; }
+    return 'driftwood';
+  }
+  function spawn(type, opts = {}) {
+    if (driftObjs().filter(o => !isTrash(o.type)).length >= MAX_DRIFT && !isTrash(type)) return null;
+    const sp = freeSpot(opts.near); if (!sp) return null;
+    const o = { type, drift: true, x: Math.round(sp.x), y: Math.round(sp.y), sx: +sp.sx.toFixed(2), sy: +sp.sy.toFixed(2), born: S.day, r: 0, seed: Math.random() * 100 | 0 };
+    if (type === 'driftbarrel') o.n = 3;
+    if (type === 'driftcrate' || type === 'driftbroken') o.opened = false;
+    objects.push(o);
+    if (opts.anim) ANIM.set(o, gT);
+    S.drift.total++; S.drift.kinds[type] = (S.drift.kinds[type] || 0) + 1;
+    return o;
+  }
+  const coast = o => { const a = Math.atan2(o.y - IC.y, o.x - IC.x), i = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8; return ['Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest', 'Nord', 'Nordost'][i] + 'küste'; };
+
+  /* ---------- Tagsüber: ab und zu spült eine Welle etwas an ---------- */
+  const _updateWorld = updateWorld;
+  updateWorld = function (dt) {
+    _updateWorld.apply(this, arguments);
+    try {
+      if (!S.drift) fixState();
+      const d = S.drift;
+      if (S.hour < d.nextH || S.player.inside) return;
+      const storm = S.event === 'sturm';
+      d.nextH = S.hour + (storm ? rand(2, 3.5) : rand(3.5, 6));
+      if (S.hour > 20.5) return;
+      const firstEver = !d.first;
+      const type = firstEver ? (Math.random() < 0.5 ? 'driftwood' : 'driftcoco') : pickKind(storm);
+      const o = spawn(type, { anim: true, near: firstEver ? S.player : null });
+      if (!o) return;
+      d.first = true;
+      const pd = dist(o.x, o.y, S.player.x, S.player.y);
+      if (firstEver) toast(`<b>Treibgut!</b> Die Wellen haben etwas an die ${coast(o)} gespült. Ab jetzt landet immer wieder etwas am Strand – Nützliches, aber auch Müll.`, 'drift', 'good');
+      else if (type === 'driftcrate') toast(`Eine <b>Kiste</b> treibt an die ${coast(o)}!`, 'crate', 'good');
+      else if (pd < 520) toast(`Die Wellen haben etwas an die ${coast(o)} gespült.`, 'drift');
+      if (pd < 600) sfx('drip');
+    } catch (e) {}
+  };
+
+  /* ---------- Über Nacht: Strömung bringt Neues, Altes treibt weg oder zersetzt sich ---------- */
+  const _bioNewDay = bioNewDay;
+  bioNewDay = function (n, prevEv, retry) {
+    const r = _bioNewDay.apply(this, arguments);
+    try {
+      fixState();
+      const d = S.drift, storm = S.event === 'sturm';
+      d.nextH = rand(8, 10.5);
+      if (retry || n <= 1) return r;
+      let gone = 0, rotted = 0;
+      for (let i = objects.length - 1; i >= 0; i--) {
+        const o = objects[i]; if (!isDrift(o)) continue;
+        const age = n - (o.born || n);
+        const used = o.opened || (o.type === 'driftbarrel' && !(o.n > 0));
+        if (used) { objects.splice(i, 1); continue; }
+        if (o.type === 'driftweed' && age >= 2) { objects.splice(i, 1); rotted++; continue; }
+        if (isTrash(o.type)) continue;                                   // Plastik bleibt liegen
+        if (age >= 3) { objects.splice(i, 1); gone++; }
+      }
+      const cnt = (storm ? 3 : 1) + (Math.random() < 0.5 ? 1 : 0);
+      let got = 0;
+      for (let i = 0; i < cnt; i++) if (spawn(pickKind(storm))) got++;
+      if (got) S.eco.news.push(['drift', storm
+        ? `Der <b>Sturm</b> hat über Nacht viel Treibgut an den Strand geworfen (${got} Funde). Starker Wind treibt Wellen und Strömung an – schau nach, was dabei ist!`
+        : `Die Strömung hat über Nacht ${got === 1 ? 'etwas' : got + ' Dinge'} an den Strand gespült.${rotted ? ' Alter Tang ist inzwischen zersetzt.' : ''}`]);
+      markObs();
+    } catch (e) {}
+    return r;
+  };
+
+  /* ---------- Einsammeln / Benutzen (E) ---------- */
+  function take(o, msg, ic, cls) {
+    const i = objects.indexOf(o); if (i >= 0) objects.splice(i, 1);
+    sfx('pickup'); burst(o.x, o.y - 6, 'dust', calm() ? 3 : 7);
+    if (msg) toast(msg, ic, cls);
+    learn('stroemung', 'Treibgut verrät, wohin <b>Meeresströmung</b> und <b>Wind</b> wirken. Diese abiotischen Faktoren tragen auch Samen, Larven und Tiere von Insel zu Insel – so werden abgelegene Inseln überhaupt erst besiedelt.');
+  }
+  const LOOT = [['ration', 2, 'Schiffszwieback'], ['rope', 1, 'Seil'], ['wood', 3, 'Holz'], ['fiber', 3, 'Fasern'], ['bandage', 1, 'Verband'], ['seeds', 2, 'Heidelbeer-Samen']];
+  function openDriftCrate(o) {
+    o.opened = true; ANIM.set(o, -gT - 1);                                  // negativ = Öffnen-Animation
+    const pool = LOOT.slice(), got = [];
+    const n = 2 + (Math.random() < 0.35 ? 1 : 0);
+    for (let i = 0; i < n && pool.length; i++) {
+      const w = pool.map(([k]) => k === 'ration' ? 3 : k === 'bandage' ? 1 : 2), s = w.reduce((a, b) => a + b, 0);
+      let r = Math.random() * s, j = 0; while ((r -= w[j]) > 0) j++;
+      const [k, cnt, nm] = pool.splice(j, 1)[0];
+      S.inv[k] = (S.inv[k] || 0) + cnt; got.push(`+${cnt} ${nm}`);
+    }
+    sfx('crafted'); burst(o.x, o.y - 18, 'star', calm() ? 4 : 10);
+    toast(`<b>Treibgut-Kiste:</b> ${got.join(', ')}`, 'crate', 'good');
+    if (S.inv.ration > 0) hintOnce('rationHow', `Schiffszwieback ist ein haltbarer Vorrat. Essen: ${isTouch ? 'in der Schnellleiste antippen' : 'Zahl des Feldes drücken'}.`, 'ration');
+    learn('stroemung', 'Treibgut verrät, wohin <b>Meeresströmung</b> und <b>Wind</b> wirken. Diese abiotischen Faktoren tragen auch Samen, Larven und Tiere von Insel zu Insel – so werden abgelegene Inseln überhaupt erst besiedelt.');
+  }
+  const _bioInteraction = bioInteraction;
+  bioInteraction = function (o) {
+    if (!isDrift(o)) return _bioInteraction.apply(this, arguments);
+    const inv = S.inv, K = KINDS[o.type];
+    switch (o.type) {
+      case 'driftwood': return { label: K.label, icon: 'plank', ok: true, act: () => { inv.wood += 2; take(o, '+2 Holz (Treibholz)', 'plank', 'good'); } };
+      case 'driftcoco': return { label: K.label, icon: 'coconut', ok: true, act: () => { take(o); eat('Kokosnuss', 12, 6); learn('hydrochorie', 'Kokosnüsse können monatelang im Meer treiben und danach noch keimen. Meeresströmungen verbreiten Kokospalmen so über Tausende Kilometer – <b>Ausbreitung durch Wasser (Hydrochorie)</b>. Wahrscheinlich kamen auch die Palmen dieser Insel auf diesem Weg hierher.'); } };
+      case 'driftrope': return { label: K.label, icon: 'rope', ok: true, act: () => { inv.rope++; take(o, '+1 Seil (Tauende)', 'rope', 'good'); } };
+      case 'driftnet': return { label: K.label, icon: 'fiber', ok: true, act: () => { inv.fiber += 3; take(o, '+3 Fasern aus dem alten Netz', 'fiber', 'good'); learn('geisternetz', 'Verlorene Fischernetze heißen <b>Geisternetze</b>: Sie treiben jahrelang im Meer, und Fische, Schildkröten und Seevögel verfangen sich darin. Ein vom Menschen verursachter Faktor, der Meeresökosysteme schädigt – gut, dass du es aus dem Wasser holst.'); } };
+      case 'driftbarrel': {
+        const left = o.n > 0 ? o.n : 0;
+        if (!left) return null;
+        return { label: `Süßwasser aus dem Fass trinken (${left}/3)`, icon: 'barrel', ok: true, act: () => { o.n = left - 1; drinkFresh('Wasser aus dem Fass', 25); sfx('drip'); if (o.n <= 0) take(o, 'Das Fass ist leer.', 'barrel'); } };
+      }
+      case 'drifttin': return { label: K.label, icon: 'bandage', ok: true, act: () => { inv.bandage = (inv.bandage || 0) + 1; take(o, '+1 Verband aus der Dose', 'bandage', 'good'); } };
+      case 'driftcrate': if (o.opened) return null; return { label: K.label, icon: 'crate', ok: true, act: () => openDriftCrate(o) };
+      case 'driftbroken': if (o.opened) return null; return { label: K.label, icon: 'brokencrate', ok: true, act: () => { o.opened = true; sfx('swing'); burst(o.x, o.y - 8, 'dust', calm() ? 3 : 8); toast('Leider leer – nur nasse Splitter. Das Salzwasser hat alles verdorben.', 'brokencrate', 'warn'); } };
+      case 'driftplastic': case 'driftshoe': return { label: K.label, icon: K.icon, ok: true, act: () => {
+        S.drift.trash++;
+        take(o, `${o.type === 'driftshoe' ? 'Schuh' : 'Plastikmüll'} weggeräumt – nutzlos, aber der Strand ist sauberer (${S.drift.trash} Teile Müll gesammelt).`, K.icon);
+        learn('plastik', 'Plastik wird im Meer nicht abgebaut: <b>Destruenten</b> (Bakterien, Pilze) können es nicht zersetzen. Sonne und Wellen zerreiben es zu <b>Mikroplastik</b>. Muscheln, Fische und Seevögel halten es für Nahrung – so gelangt es in die Nahrungskette.');
+      } };
+      case 'driftweed': if (o.seen) return null; return { label: K.label, icon: 'seaweed', ok: true, act: () => {
+        o.seen = true; sfx('tick');
+        toast('Nur nasser Tang – nichts Brauchbares.', 'seaweed');
+        learn('spuelsaum', 'Im angespülten Tang (<b>Spülsaum</b>) leben Strandflöhe und Fliegenlarven. Sie fressen die Algen, Bakterien zersetzen den Rest. Als <b>Destruenten</b> geben sie die Mineralstoffe zurück – deshalb ist der Tang nach ein, zwei Tagen verschwunden.');
+      } };
+    }
+    return null;
+  };
+
+  /* ---------- Abzeichen, Infotexte, Klickflächen ---------- */
+  const _bioBadge = bioBadge;
+  bioBadge = function (o) {
+    if (!isDrift(o)) return _bioBadge.apply(this, arguments);
+    if (o.type === 'driftcrate' || o.type === 'driftbroken') return o.opened ? null : 'crate';   // von außen sieht man nicht, ob die Kiste heil ist
+    if (o.type === 'driftweed') return o.seen ? null : 'seaweed';
+    if (o.type === 'driftbarrel') return o.n > 0 ? 'barrel' : null;
+    return KINDS[o.type].icon;
+  };
+  for (const [t, k] of Object.entries(KINDS)) {
+    BADGE_H[t] = t === 'driftcrate' || t === 'driftbarrel' ? 34 : 22;
+    HIT[t] = t === 'driftcrate' || t === 'driftbroken' ? [18, 26] : t === 'driftbarrel' ? [14, 26] : [16, 14];
+    OBJINFO[t] = { name: t === 'driftbroken' ? 'Treibgut-Kiste' : k.name, icon: t === 'driftbroken' ? 'crate' : k.icon, info: t === 'driftbroken' ? KINDS.driftcrate.info : k.info,
+      dyn: o => {
+        if (t === 'driftbroken') return o.opened ? 'Zerbrochen und leer.' : 'Öffnen mit E.';
+        if (t === 'driftcrate') return o.opened ? 'Bereits geöffnet.' : 'Öffnen mit E.';
+        if (t === 'driftbarrel') return o.n > 0 ? `Noch ${o.n} Schlucke Süßwasser` : 'Leer.';
+        if (t === 'driftweed') return 'Wird von Strandflöhen und Bakterien zersetzt.';
+        return k.good ? 'Treibgut · mitnehmen mit E' : 'Treibgut · nutzlos';
+      } };
+  }
+
+  /* ---------- Zeichnungen in der Welt ---------- */
+  function wetPatch(o, rx) { ctx.fillStyle = 'rgba(120,92,52,.28)'; ctx.beginPath(); ctx.ellipse(o.x + (o.sx || 0) * 6, o.y + 1 + (o.sy || 0) * 3, rx, rx * 0.42, 0, 0, Math.PI * 2); ctx.fill(); }
+  function strand(x, y, len, a, col, w) { ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x + Math.cos(a) * len * 0.3 - 4, y + Math.sin(a) * len * 0.3 - 3, x + Math.cos(a) * len * 0.7 + 4, y + Math.sin(a) * len * 0.7 + 3, x + Math.cos(a) * len, y + Math.sin(a) * len); ctx.lineCap = 'round'; ctx.strokeStyle = OL; ctx.lineWidth = w + 2; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); }
+  const D = {
+    driftwood(o) {
+      wetPatch(o, 22);
+      ctx.save(); ctx.translate(o.x, o.y - 5);
+      [[-0.25, 0, 0, 40, '#c9b08a'], [0.35, 3, -4, 30, '#a99070']].forEach(([a, dx, dy, L, col]) => {
+        ctx.save(); ctx.rotate(a); rrect(ctx, -L / 2 + dx, -4 + dy, L, 8, 4); P(ctx, col, OL, 2);
+        ctx.beginPath(); ctx.moveTo(-L / 2 + dx + 5, dy - 1); ctx.lineTo(L / 2 + dx - 6, dy + 1); ctx.strokeStyle = 'rgba(90,70,45,.6)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(L / 2 + dx - 1, dy, 2, 3.6, 0, 0, Math.PI * 2); ctx.fillStyle = '#e8d8b8'; ctx.fill(); ctx.restore();
+      });
+      ctx.restore();
+    },
+    driftcoco(o) { wetPatch(o, 13); circ(ctx, o.x, o.y - 8, 9); P(ctx, '#7a5230', OL, 2); circ(ctx, o.x - 2, o.y - 10, 4); ctx.fillStyle = 'rgba(255,220,170,.25)'; ctx.fill(); [[-3, -11], [2, -11], [-0.5, -6.5]].forEach(([dx, dy]) => { circ(ctx, o.x + dx, o.y + dy, 1.4); ctx.fillStyle = '#2b1a0c'; ctx.fill(); }); strand(o.x + 6, o.y - 2, 12, 0.3, '#4f7a2a', 2); },
+    driftrope(o) { wetPatch(o, 16); for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(o.x, o.y - 5, 15 - i * 4.5, 7 - i * 2, 0, 0, Math.PI * 2); ctx.strokeStyle = OL; ctx.lineWidth = 4.6; ctx.stroke(); ctx.strokeStyle = i % 2 ? '#c8a870' : '#d9bb80'; ctx.lineWidth = 2.8; ctx.stroke(); } strand(o.x + 13, o.y - 3, 14, 0.4, '#d9bb80', 2.8); },
+    driftnet(o) {
+      wetPatch(o, 24);
+      ctx.save(); ctx.translate(o.x, o.y - 6); ctx.strokeStyle = 'rgba(30,110,105,.95)'; ctx.lineWidth = 1.3;
+      for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-22 + i * 8, -9); ctx.quadraticCurveTo(-18 + i * 7, 0, -22 + i * 8 + 3, 9); ctx.stroke(); }
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-23, -8 + i * 5.5); ctx.quadraticCurveTo(0, -5 + i * 5, 22, -9 + i * 6); ctx.stroke(); }
+      [[-18, -8], [17, 6]].forEach(([x, y]) => { circ(ctx, x, y, 4); P(ctx, '#ff8a3d', OL, 1.5); });
+      ctx.restore();
+    },
+    driftbarrel(o) {
+      wetPatch(o, 18); const x = o.x, y = o.y, e = !(o.n > 0);
+      ctx.beginPath(); ctx.moveTo(x - 10, y - 30); ctx.quadraticCurveTo(x - 16, y - 15, x - 10, y); ctx.lineTo(x + 10, y); ctx.quadraticCurveTo(x + 16, y - 15, x + 10, y - 30); ctx.closePath();
+      const g = ctx.createLinearGradient(x - 14, 0, x + 14, 0); g.addColorStop(0, '#6b4220'); g.addColorStop(0.5, e ? '#9c7a55' : '#b57a3c'); g.addColorStop(1, '#6b4220'); P(ctx, g, OL, 2.2);
+      [-26, -15, -4].forEach(dy => { ctx.beginPath(); ctx.moveTo(x - 13 + (dy === -15 ? -1.5 : 1), y + dy); ctx.lineTo(x + 13 + (dy === -15 ? 1.5 : -1), y + dy); ctx.strokeStyle = '#4a4a4a'; ctx.lineWidth = 2.4; ctx.stroke(); });
+      ctx.beginPath(); ctx.ellipse(x, y - 30, 10, 3, 0, 0, Math.PI * 2); P(ctx, '#8b5a2b', OL, 1.6);
+      strand(x - 10, y - 2, 12, 2.6, '#556b2f', 2);
+    },
+    drifttin(o) { wetPatch(o, 12); rrect(ctx, o.x - 10, o.y - 14, 20, 14, 3); P(ctx, '#d32f2f', OL, 2); rrect(ctx, o.x - 10, o.y - 16, 20, 4, 2); P(ctx, '#cfd8dc', OL, 1.4); ctx.fillStyle = '#fff'; ctx.fillRect(o.x - 1.8, o.y - 12, 3.6, 10); ctx.fillRect(o.x - 5, o.y - 8.8, 10, 3.6); },
+    driftcrate(o) {
+      wetPatch(o, 24);
+      const t0 = ANIM.get(o), opening = t0 !== undefined && t0 < 0 ? gT + t0 + 1 : null;    // Öffnen: kurzes Wackeln + Schein (wie die Strandgut-Kiste)
+      const proxy = { type: 'crate', x: o.x, y: o.y, opened: !!o.opened };
+      if (opening !== null && opening < 1.2) proxy._oa = gT - opening; else if (opening !== null) ANIM.delete(o);
+      ctx.save(); ctx.translate(o.x, o.y); ctx.scale(0.82, 0.82); ctx.rotate(((o.seed || 0) % 7 - 3) * 0.025); ctx.translate(-o.x, -o.y);
+      DRAW.crate(proxy); ctx.restore();
+      strand(o.x - 14, o.y + 1, 16, 2.9, '#556b2f', 2.2); strand(o.x + 4, o.y + 2, 12, 0.2, '#6b8e23', 2);
+    },
+    driftbroken(o) {
+      wetPatch(o, 24); const x = o.x, y = o.y;
+      if (!o.opened) {                                                           // sieht von Weitem aus wie eine Kiste …
+        ctx.save(); ctx.translate(x, y); ctx.scale(0.82, 0.82); ctx.rotate(-0.06); ctx.translate(-x, -y);
+        DRAW.crate({ type: 'crate', x, y, opened: false }); ctx.restore();
+        poly(ctx, [x + 4, y - 20, x + 14, y - 16, x + 12, y - 6, x + 3, y - 10]); P(ctx, '#3a2512', OL, 1.4);   // … hat aber ein Loch
+      } else {
+        poly(ctx, [x - 18, y - 2, x - 15, y - 16, x - 4, y - 14, x - 6, y]); P(ctx, '#9c6a36', OL, 2);
+        poly(ctx, [x, y, x + 2, y - 18, x + 15, y - 20, x + 17, y - 2]); P(ctx, '#b57a3c', OL, 2);
+        rrect(ctx, x - 12, y + 2, 26, 5, 2); P(ctx, '#c58a4a', OL, 1.6);
+      }
+      strand(x - 16, y + 2, 13, 2.8, '#556b2f', 2);
+    },
+    driftplastic(o) {
+      wetPatch(o, 18); const x = o.x, y = o.y, s = o.seed || 0;
+      ctx.save(); ctx.translate(x - 4, y - 6); ctx.rotate(1.2 + (s % 5) * 0.2);
+      rrect(ctx, -11, -4.5, 18, 9, 3); P(ctx, 'rgba(110,190,240,.85)', OL, 1.8); rrect(ctx, 7, -2.5, 5, 5, 1); P(ctx, '#1e88e5', OL, 1.4);
+      ctx.restore();
+      poly(ctx, [x + 4, y - 4, x + 12, y - 11, x + 18, y - 6, x + 14, y + 1, x + 7, y + 1]); P(ctx, 'rgba(240,244,246,.9)', OL, 1.4);
+      circ(ctx, x - 12, y - 1, 2.6); P(ctx, '#ef5350', OL, 1.2);
+    },
+    driftshoe(o) {
+      wetPatch(o, 15); ctx.save(); ctx.translate(o.x, o.y - 6); ctx.rotate(((o.seed || 0) % 5 - 2) * 0.15);
+      ctx.beginPath(); ctx.moveTo(-13, 3); ctx.quadraticCurveTo(-13, -5, -5, -4); ctx.lineTo(0, -9); ctx.quadraticCurveTo(5, -11, 6, -5); ctx.quadraticCurveTo(13, -3, 12, 3); ctx.closePath(); P(ctx, '#5c6bc0', OL, 1.8);
+      rrect(ctx, -14, 2, 27, 4, 2); P(ctx, '#eeeeee', OL, 1.4); ctx.restore();
+    },
+    driftweed(o) {
+      const s = o.seed || 0, age = Math.max(0, S.day - (o.born || S.day));
+      const cols = age >= 1 ? ['#5c5a2a', '#6e6430', '#4a4524'] : ['#556b2f', '#6b8e23', '#3e5a24'];
+      for (let i = 0; i < 6; i++) strand(o.x - 16 + i * 6 + (s * (i + 3)) % 5, o.y - 2 + ((s + i * 7) % 5), 10 + (s + i * 5) % 9, (i * 1.7 + s) % 6.28, cols[i % 3], 2.4);
+      if (age >= 1 && !calm() && Math.random() < 0.04) fx.parts.push({ x: o.x + rand(-10, 10), y: o.y - 4, vx: rand(-14, 14), vy: rand(-30, -18), life: 0.4, max: 1, type: 'dust', r: 1.2, col: '#3a3a2a' });   // Strandflöhe hüpfen
+    }
+  };
+  for (const [t, f] of Object.entries(D)) {
+    DRAW[t] = function (o) {
+      const t0 = ANIM.get(o);
+      if (t0 === undefined || t0 < 0) return f(o);
+      const k = (gT - t0) / (calm() ? 0.8 : 2.4);
+      if (k >= 1 || k < 0) { ANIM.delete(o); return f(o); }
+      const e = 1 - Math.pow(1 - k, 3), off = (1 - e) * 46, bob = Math.sin(k * 18) * (1 - k) * 2.5;
+      // Schaum der Welle, die das Teil anspült
+      ctx.save(); ctx.globalAlpha = 0.7 * (1 - k); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(o.x + (o.sx || 0) * (off + 10), o.y + (o.sy || 0) * (off + 10), 26, 8, Math.atan2(o.sy || 0, o.sx || 0) + Math.PI / 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.translate((o.sx || 0) * off, (o.sy || 0) * off + bob); f(o); ctx.restore();
     };
   }
 })();
