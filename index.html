@@ -225,6 +225,12 @@ canvas#game,#touchUI{touch-action:none}
 .st-o{background:#3CB371}.st-p{background:#F0A202}.st-d{background:#D7263D;color:#fff;animation:pulse .9s infinite}
 .slot{width:50px;height:50px;font-size:9.5px}#slots{gap:4px!important}.slot img{width:24px;height:24px}.slot b{font-size:12px;right:4px;top:2px}#inv{padding:6px 8px}
 #slot_bottle{cursor:pointer}
+.check{background:#fffaf0;border:2px dashed #b08a50;border-radius:8px;padding:10px 12px;margin:14px 2px 6px}
+.check h4{margin:0 0 6px;font-family:'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive;color:#5b3412;font-size:16px}
+.copt{display:block;width:100%;text-align:left;margin:5px 0;padding:7px 10px;border-radius:7px;border:1.5px solid #c9b38a;background:#fffdf6;color:#2f2516;font:14px Georgia,serif;cursor:pointer}
+.copt:hover:not(:disabled){border-color:#5b3412;background:#fff6dc}
+.copt.right{background:#d8f3dc;border-color:#2f7d5b}.copt.wrong{background:#fde2e4;border-color:#b5172e}
+.cexp{font-size:13.5px;margin-top:6px;line-height:1.45}
 /* ---------- Touch-Steuerung ---------- */
 body.touch #keys{display:none}
 body.touch #prompt{bottom:calc(92px * var(--s) + 6px)}
@@ -316,7 +322,7 @@ body.joyFloat #joy{opacity:.55;transition:opacity .2s}
 
 /* ---------- 2.1 Einheitliche Optik: Menüs, Fenster, Knöpfe, Startbildschirm ---------- */
 :root{--fz:1;--r-sm:9px;--r-md:12px;--r-lg:18px;--ease:cubic-bezier(.2,.8,.2,1)}
-.btn,.mbtn,.mitem,.quizopt,.build,.fbitem,.seg button,#tut button,.close{transition:background-color .15s,border-color .15s,color .15s,filter .15s,transform .12s var(--ease),box-shadow .15s}
+.btn,.mbtn,.mitem,.quizopt,.copt,.build,.fbitem,.seg button,#tut button,.close{transition:background-color .15s,border-color .15s,color .15s,filter .15s,transform .12s var(--ease),box-shadow .15s}
 .btn{border-radius:var(--r-sm)}
 .btn:active{transform:translateY(1px)}
 .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-md);padding:11px 20px;font-size:16px;line-height:1.2;vertical-align:middle}
@@ -1155,7 +1161,7 @@ function newState() {
     pondLevel: 1, windDir: Math.random() * Math.PI * 2, overlay: 0,
     flags: { crate: false, freshwater: false, shelter: false, fire: false, meals: 0, berries: false, measured: [], plant: false, flint: false, fish: false, saltSea: false, saltPond: false, signal: false, rainDrink: 0 },
     fieldbook: { grundlagen: true }, lastMeasure: {}, measurements: [],
-    ledger: {}, notes: [], ds: null, history: [], quiz: null, seen: {}, stage: 1, stageMealsStart: 0, doneTasks: [], rescueT: 0, rescued: false, floatAcc: {},
+    ledger: {}, notes: [], ds: null, history: [], quiz: null, seen: {}, stage: 1, stageMealsStart: 0, doneTasks: [], rescueT: 0, rescued: false, checks: {}, floatAcc: {},
     mobs: [], nextMobId: 1, noise: 0,
     eco: { rabbits: 10, rabbitK: 14, crickets: 12, cricketK: 16, wolfHunger: 35, wolves: 3, wary: 0, provoked: false, routed: false, fled: 0, hungryDays: 0, nestCleared: false, bats: 24, batK: 30, batOut: 0, history: [], news: [] }
   };
@@ -1837,34 +1843,44 @@ setTimeout(() => ['shelter', 'fire', 'blueberry', 'snare'].forEach(t => {
 }), 0);
 
 /* ---------- Aufgaben in Etappen: Sind alle Aufgaben einer Etappe erledigt, kommen die nächsten ---------- */
+const CHECK_TASK = k => ({ id: 'check_' + k, get t() { return `Feldbuch-Check: Beantworte die Kontrollfrage „${FACTORS[k].name}“`; }, get hint() { return S.fieldbook[k] ? `Feldbuch öffnen → Reiter „${FACTORS[k].name}“` : `Eintrag noch nicht entdeckt: ${FACTORS[k].hint}`; }, ok: () => !!S.checks[k], check: k });
 const stageMeals = () => S.flags.meals - (S.stageMealsStart || 0);
 const TASKS = {
   1: [{ id: 'crate', t: 'Öffne die Strandgut-Kiste am Strand', ok: () => S.flags.crate, target: () => objects.find(o => o.type === 'crate') },
-      { id: 'fw', t: 'Trinke Süßwasser (Teich oder Quelle)', hint: 'Meerwasser ist salzig!', ok: () => S.flags.freshwater, target: () => ({ x: PC.x, y: PC.y }) }],
+      { id: 'fw', t: 'Trinke Süßwasser (Teich oder Quelle)', hint: 'Meerwasser ist salzig!', ok: () => S.flags.freshwater, target: () => ({ x: PC.x, y: PC.y }) },
+      CHECK_TASK('wasser')],
   2: [{ id: 'shelter', t: 'Baue eine Blätterhütte (5 Holz) – {R}', hint: 'Je weniger Wind, desto besser', ok: () => S.flags.shelter },
-      { id: 'fire', t: 'Baue eine Feuerstelle (3 Holz + 2 Steine)', hint: 'Steine gibt es am Berg', ok: () => S.flags.fire }],
+      { id: 'fire', t: 'Baue eine Feuerstelle (3 Holz + 2 Steine)', hint: 'Steine gibt es am Berg', ok: () => S.flags.fire },
+      CHECK_TASK('wind')],
   3: [{ id: 'meals', t: 'Iss 3 Mahlzeiten', prog: () => `${Math.min(3, stageMeals())}/3`, ok: () => stageMeals() >= 3 },
-      { id: 'berries', t: 'Finde Beeren – wo gibt es genug Licht?', hint: 'Im dunklen Wald tragen Sträucher nichts', ok: () => S.flags.berries, target: () => CLEARINGS[0] }],
+      { id: 'berries', t: 'Finde Beeren – wo gibt es genug Licht?', hint: 'Im dunklen Wald tragen Sträucher nichts', ok: () => S.flags.berries, target: () => CLEARINGS[0] },
+      CHECK_TASK('licht')],
   4: [{ id: 'wreck', t: 'Untersuche das Schiffswrack an der Südwestküste und öffne die Schiffskiste', hint: 'Du kannst durchs Flachwasser waten', ok: () => S.flags.wreck, target: () => objects.find(o => o.type === 'shipchest') },
       { id: 'tool', t: 'Stelle eine Steinaxt oder einen Speer her – {R}', ok: () => !!S.flags.tool },
-      { id: 'hut', t: 'Baue eine Holzhütte oder Pfahlhütte', hint: 'Bessere Isolierung = wärmere Nächte', ok: () => (S.flags.hutTier || 0) >= 2 }],
+      { id: 'hut', t: 'Baue eine Holzhütte oder Pfahlhütte', hint: 'Bessere Isolierung = wärmere Nächte', ok: () => (S.flags.hutTier || 0) >= 2 },
+      CHECK_TASK('temperatur')],
   5: [{ id: 'tracks', t: 'Untersuche die Tierspuren im Nordwald', hint: 'Pfotenabdrücke nördlich der Lichtungen', ok: () => !!S.flags.tracks, target: () => objects.find(o => o.type === 'tracks' && !o.seen) || objects.find(o => o.type === 'tracks') },
       { id: 'observe', t: 'Beobachte das Wolfsrudel einige Sekunden aus sicherer Entfernung', hint: 'Nicht rennen, Abstand halten – Fackel oder Feuer schrecken ab', ok: () => !!S.flags.wolfObserved, target: () => S.flags.tracks ? (S.mobs.find(m => m.kind === 'wolf' && m.state !== 'gone') || DEN) : null },
-      { id: 'food', t: 'Finde heraus, wovon die Wölfe leben (Kaninchenbau oder Beutereste untersuchen)', hint: 'Kaninchenbaue liegen auf den Lichtungen', ok: () => !!S.flags.foodStudied, target: () => objects.find(o => o.type === 'warren') }],
+      { id: 'food', t: 'Finde heraus, wovon die Wölfe leben (Kaninchenbau oder Beutereste untersuchen)', hint: 'Kaninchenbaue liegen auf den Lichtungen', ok: () => !!S.flags.foodStudied, target: () => objects.find(o => o.type === 'warren') },
+      CHECK_TASK('inter')],
   6: [{ id: 'armed', t: 'Stelle eine bessere Waffe oder einen Schild her – {R}', hint: 'Feuergehärteter Speer, Steinkeule oder Holzschild', ok: () => !!S.flags.armed },
       { id: 'pack', t: 'Vertreibe das Wolfsrudel von seinem Bau', hint: 'Am Bau verteidigen die Wölfe ihr Revier. Roter Ring = Sprung → ausweichen, danach kontern!', ok: () => !!S.flags.packRouted, target: () => DEN },
-      { id: 'bones', t: 'Hole die Knochen aus dem Wolfsbau', hint: 'Knochen braucht man für Fellumhang und Feuerstein-Speer', ok: () => !!S.flags.bones, target: () => DEN }],
+      { id: 'bones', t: 'Hole die Knochen aus dem Wolfsbau', hint: 'Knochen braucht man für Fellumhang und Feuerstein-Speer', ok: () => !!S.flags.bones, target: () => DEN },
+      CHECK_TASK('raeuber')],
   7: [{ id: 'measure', t: 'Miss die Umweltfaktoren in 3 verschiedenen Zonen – {Q}', prog: () => `${Math.min(3, S.flags.measured.length)}/3`, ok: () => S.flags.measured.length >= 3 },
       { id: 'plant', t: 'Pflanze die Heidelbeere auf feuchtem Boden', hint: 'Wo ist es auf der Insel am feuchtesten? Am Teich?', ok: () => S.flags.plant }],
   8: [{ id: 'caveMeasure', t: 'Miss Temperatur, Feuchte und Sauerstoff in der Höhle – {Q}', hint: 'Achte auf deinen Sauerstoff! Eine Fackel hilft gegen die Dunkelheit.', ok: () => !!S.flags.caveMeasured, target: () => objects.find(o => o.type === 'caveEntrance') },
       { id: 'nestFound', t: 'Entdecke das Python-Gelege in der Höhle', hint: 'Folge dem Gang in die Kammer rechts unten. Nicht rennen – Schlangen spüren Erschütterungen.', ok: () => !!S.flags.nestFound, target: () => NEST },
-      { id: 'prey', t: 'Finde heraus, wovon die Pythons leben', hint: 'Untersuche die Kotspur am Lauerplatz (E) oder beobachte einen Python an der Fledermauskolonie', ok: () => !!S.flags.preyObserved, target: () => objects.find(o => o.type === 'scat') }],
+      { id: 'prey', t: 'Finde heraus, wovon die Pythons leben', hint: 'Untersuche die Kotspur am Lauerplatz (E) oder beobachte einen Python an der Fledermauskolonie', ok: () => !!S.flags.preyObserved, target: () => objects.find(o => o.type === 'scat') },
+      CHECK_TASK('sauerstoff')],
   9: [{ id: 'torchMade', t: 'Stelle eine Fackel her – Pythons zucken vor der Flamme zurück', hint: 'An einem brennenden Feuer: 1 Holz', ok: () => !!S.flags.torchMade },
       { id: 'nest', t: 'Vertreibe das Pythonweibchen vom Gelege', hint: 'Fackel und Schild helfen. Rollt es sich ein, warte ab. Moosverband (V) heilt.', ok: () => !!S.flags.nestCleared, target: () => NEST },
       { id: 'grotto', t: 'Räume das Geröll beiseite und betritt die verborgene Grotte', hint: 'Mit der Steinaxt als Hebel – oder von Hand, wenn das Pythonweibchen fort ist', ok: () => !!S.flags.grotto, target: () => GROTTO },
-      { id: 'flint', t: 'Hole den Feuerstein aus der Höhle', hint: 'Er liegt im hinteren Gang – oder baue ihn in der Grotte ab', ok: () => S.flags.flint || S.inv.flint > 0, target: () => objects.find(o => o.type === 'flint' && !o.taken) || objects.find(o => o.type === 'vein') }],
+      { id: 'flint', t: 'Hole den Feuerstein aus der Höhle', hint: 'Er liegt im hinteren Gang – oder baue ihn in der Grotte ab', ok: () => S.flags.flint || S.inv.flint > 0, target: () => objects.find(o => o.type === 'flint' && !o.taken) || objects.find(o => o.type === 'vein') },
+      CHECK_TASK('intra')],
   10: [{ id: 'fish', t: 'Fange einen Fisch im Teich – {SPACE} oder Speer', hint: 'Warmes Wasser enthält weniger O₂ → weniger aktive Fische', ok: () => S.flags.fish, target: () => PC },
-      { id: 'salt', t: 'Miss den Salzgehalt von Meer und Teich – {Q} am Wasser', prog: () => `${(S.flags.saltSea ? 1 : 0) + (S.flags.saltPond ? 1 : 0)}/2`, ok: () => S.flags.saltSea && S.flags.saltPond }],
+      { id: 'salt', t: 'Miss den Salzgehalt von Meer und Teich – {Q} am Wasser', prog: () => `${(S.flags.saltSea ? 1 : 0) + (S.flags.saltPond ? 1 : 0)}/2`, ok: () => S.flags.saltSea && S.flags.saltPond },
+      CHECK_TASK('salz'), CHECK_TASK('wechsel')],
   11: [{ id: 'signal', t: 'Entzünde das Signalfeuer auf dem Gipfel (5 Holz + Feuerstein)', ok: () => S.flags.signal, target: () => objects.find(o => o.type === 'signal') }]
 };
 const STAGE_NAMES = { 1: 'Angekommen', 2: 'Ein Lager bauen', 3: 'Nahrung finden', 4: 'Das Schiffswrack', 5: 'Spuren im Wald', 6: 'Revierkampf', 7: 'Standorte vergleichen', 8: 'Die Höhle', 9: 'Das Python-Gelege', 10: 'Wasser erforschen', 11: 'Rettung' };
@@ -3042,6 +3058,38 @@ const FACTORS = {
       <p><b>Auf der Insel:</b> Tief in der Höhle sinkt der Sauerstoff auf ca. 15 %. Im warmen Teich sind die Fische träge und schnappen an der Oberfläche nach Luft.</p>`,
     curve: { axis: [0, 16], xlabel: 'Gelöster Sauerstoff (mg/L)', ylabel: 'Vitalität', curves: [{ name: 'Forelle (stenök)', min: 5, lo: 9, hi: 13, max: 18, col: '#2a9d8f' }, { name: 'Karpfen (euryök)', min: 2, lo: 5.5, hi: 13, max: 18, col: '#e0a43a' }] } }
 };
+/* Kontrollfragen im Feldbuch: festigen den Eintrag direkt nach dem Entdecken (richtige Antwort = Index 0) */
+const CHECKS = {
+  wasser: { q: 'Ein Tier kann nur bei hoher Luftfeuchtigkeit überleben, weil seine dünne Haut schnell austrocknet. Wie nennt man solche Tiere?', o: ['Feuchtlufttiere', 'Trockenlufttiere', 'Wechselwarme Tiere', 'Euryhaline Tiere'],
+    e: 'Feuchtlufttiere wie Frösche verlieren über ihre dünne, feuchte Haut schnell Wasser. Trockenlufttiere wie Eidechsen sind durch Hornschuppen geschützt.' },
+  wind: { q: 'Es sind 15 °C, aber der Wind weht mit 40 km/h. Wie fühlt sich das für deinen Körper an?', o: ['Deutlich kälter als 15 °C, weil der Wind die warme Luftschicht über der Haut abträgt', 'Wärmer als 15 °C, weil Wind durch Reibung wärmt', 'Genau wie 15 °C – Wind ändert nichts', 'Kälter, weil Wind der Luft Sauerstoff entzieht'],
+    e: 'Windchill: Die Lufttemperatur bleibt gleich, aber durch Konvektion verliert der Körper schneller Wärme. Deshalb ist der Windschutz deines Unterschlupfs so wichtig.' },
+  licht: { q: 'Ein Farn wächst im schattigen Wald gut, auf der sonnigen Lichtung aber schlecht. Wo liegt sein Optimum?', o: ['Bei wenig Licht – er ist eine Schattenpflanze', 'Bei sehr viel Licht – er ist eine Lichtpflanze', 'Licht spielt für Farne keine Rolle', 'Nur in völliger Dunkelheit'],
+    e: 'Schattenpflanzen haben ihr Optimum bei wenig Licht. Zu viel Sonne schädigt sie (Austrocknung, Lichtschäden) – sie liegen dann im Pessimum.' },
+  temperatur: { q: 'Warum bleibt es nachts in einer Holz- oder Pfahlhütte wärmer als in der Blätterhütte?', o: ['Dichte Wände bremsen den Wind und eingeschlossene Luft isoliert – es geht weniger Wärme verloren', 'Holz erzeugt selbst Wärme', 'In Hütten ist mehr Sauerstoff, der wärmt', 'Weil Holz Feuchtigkeit aus der Luft zieht'],
+    e: 'Holz und Luftpolster leiten Wärme schlecht (Isolierung), Wände verhindern Konvektion durch Wind. Deine Körperwärme bleibt länger erhalten.' },
+  sauerstoff: { q: 'Bei welcher Wassertemperatur ist im Teich am meisten Sauerstoff gelöst?', o: ['Bei 10 °C', 'Bei 20 °C', 'Bei 30 °C', 'Die Temperatur spielt keine Rolle'],
+    e: 'Je kälter das Wasser, desto mehr Gas kann es lösen: ca. 11,3 mg/L bei 10 °C, aber nur ca. 7,6 mg/L bei 30 °C.' },
+  salz: { q: 'Toleranzbereich Salzgehalt: Strandkrabbe 0,3–5 %, Frosch 0–0,6 %. Wer kann im Meerwasser (3,5 %) leben?', o: ['Nur die Strandkrabbe', 'Beide', 'Nur der Frosch', 'Keiner von beiden'],
+    e: '3,5 % liegt innerhalb des Toleranzbereichs der Krabbe (euryhalin), aber weit über dem Maximum des Frosches (stenohalin).' }
+};
+function checkHTML(k) {
+  const c = CHECKS[k]; if (!c) return '';
+  if (S.checks[k]) return `<div class="check"><h4>${ico('star')} Kontrollfrage gelöst</h4><div class="cexp"><b>${c.q}</b><br>✓ ${c.o[0]}<br><i>${c.e}</i></div></div>`;
+  const order = S.checkOrder?.[k] || (S.checkOrder = S.checkOrder || {}, S.checkOrder[k] = [0, 1, 2, 3].sort(() => Math.random() - 0.5));
+  return `<div class="check" id="checkBox"><h4>✎ Kontrollfrage</h4><div style="font-weight:700;font-size:14px">${c.q}</div>
+    ${order.map(i => `<button class="copt" data-i="${i}">${c.o[i]}</button>`).join('')}<div class="cexp" id="cexp"></div></div>`;
+}
+function wireCheck(k) {
+  document.querySelectorAll('.copt').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, c = CHECKS[k];
+    if (i === 0) {
+      b.classList.add('right'); document.querySelectorAll('.copt').forEach(x => x.disabled = true);
+      S.checks[k] = true; $('cexp').innerHTML = `<b style="color:#2f7d5b">✓ Richtig!</b> ${c.e}`;
+      toast(`<b>Kontrollfrage „${FACTORS[k].name}“ gelöst!</b> +1 Forscher-Stern`, 'star', 'good');
+    } else { b.classList.add('wrong'); b.disabled = true; $('cexp').innerHTML = `<b style="color:#b5172e">✗ Noch nicht.</b> Lies den Eintrag links noch einmal und schau dir ${FACTORS[k].bio ? 'die Abbildung' : 'die Toleranzkurve'} an.`; }
+  });
+}
 const FB_ORDER = ['grundlagen', 'licht', 'temperatur', 'wasser', 'wind', 'salz', 'sauerstoff', 'biotisch', 'intra', 'inter', 'raeuber', 'netz', 'wechsel', 'population'];
 
 /** Toleranzkurve zeichnen: Minimum, Pessimum, Optimum, Maximum, Toleranzbereich */
@@ -3117,11 +3165,11 @@ function showFieldbook(sel = 'grundlagen') {
   } else {
     const f = FACTORS[sel];
     left = `${head('Eintrag ' + (idx + 1) + (sel === 'grundlagen' ? '' : f.bio ? ' · Biotischer Faktor' : ' · Abiotischer Faktor'))}<h2>${ico(f.icon)} ${f.name}</h2>${sel === 'grundlagen' ? '' : '<p><span class="stamp">ENTDECKT</span></p>'}${f.html}`;
-    right = f.bio ? `${head('Abbildung')}<h3>${sel === 'population' ? 'Deine Messdaten' : 'Abbildung'}</h3><div class="figure"><canvas id="bioCv" width="620" height="310"></canvas></div><div class="figcap">${FIG_CAPTION[sel]}</div>${bioFigNote(sel)}`
-      : `${head('Toleranzkurve')}<h3>Toleranzkurve</h3><div class="figure"><canvas id="tolCv" width="620" height="290"></canvas></div><div class="figcap">${CURVE_CAPTION(f.curve)}</div>`;
+    right = f.bio ? `${head('Abbildung')}<h3>${sel === 'population' ? 'Deine Messdaten' : 'Abbildung'}</h3><div class="figure"><canvas id="bioCv" width="620" height="310"></canvas></div><div class="figcap">${FIG_CAPTION[sel]}</div>${bioFigNote(sel)}${checkHTML(sel)}`
+      : `${head('Toleranzkurve')}<h3>Toleranzkurve</h3><div class="figure"><canvas id="tolCv" width="620" height="290"></canvas></div><div class="figcap">${CURVE_CAPTION(f.curve)}</div>${checkHTML(sel)}`;
   }
   const tabs = order.map(k => { const ok = k === 'protokoll' || S.fieldbook[k], ic = k === 'protokoll' ? 'kit' : ok ? FACTORS[k].icon : 'help';
-    return `<div class="tab ${k === sel ? 'sel' : ''} ${ok ? '' : 'locked'}" data-k="${k}" style="--c:${TAB_COLORS[k]}" data-tip="${k === 'protokoll' ? 'Messprotokoll' : ok ? FACTORS[k].name : '???'}"><img src="${iconURL(ic)}"></div>`; }).join('');
+    return `<div class="tab ${k === sel ? 'sel' : ''} ${ok ? '' : 'locked'}" data-k="${k}" style="--c:${TAB_COLORS[k]}" data-tip="${k === 'protokoll' ? 'Messprotokoll' : ok ? FACTORS[k].name + (CHECKS[k] ? (S.checks[k] ? ' ★' : ' – Kontrollfrage offen') : '') : '???'}"><img src="${iconURL(ic)}"></div>`; }).join('');
   const turn = fbLast && fbLast !== sel;
   showModal(`<div class="book"><button class="bookclose" onclick="closeModal()" title="Schließen">×</button><div class="ribbon"></div>
     <div class="bookinner"><div class="page left ${turn ? 'fadein' : ''}"><div class="pc">${left}</div><span class="pnum">– ${idx * 2 + 2} –</span><button class="pagenav" id="fbPrev">‹ zurück</button></div>
@@ -3133,6 +3181,7 @@ function showFieldbook(sel = 'grundlagen') {
   $('fbPrev').onclick = () => go(-1); $('fbNext').onclick = () => go(1);
   const cv = $('tolCv'); if (cv) drawTolerance(cv, FACTORS[sel].curve, S.lastMeasure[sel]);
   const bc = $('bioCv'); if (bc && FIG[sel]) FIG[sel](bc);
+  if ($('checkBox')) wireCheck(sel);
   modalKeys = k => { if (k === 'KeyF' || k === 'Tab') closeModal(); if (k === 'ArrowDown' || k === 'ArrowRight') go(1); if (k === 'ArrowUp' || k === 'ArrowLeft') go(-1); };
 }
 
@@ -3340,14 +3389,15 @@ function showRescue() {
 }
 function showEnd() {
   const days = S.rescued ? S.day : S.history.filter(h => h.end > 0).length;
-  const allT = allTasks(), done = S.doneTasks.filter(d => allT.some(t => t.id === d.id)).length;   // alte Stände: entfernte Kontrollfragen nicht mitzählen
+  const allT = allTasks(), done = S.doneTasks.filter(d => allT.some(t => t.id === d.id)).length;
   const fb = FB_ORDER.filter(k => S.fieldbook[k]).length, q = S.quiz ? S.quiz.score : 0;
-  const qn = S.quiz ? S.quiz.list.length : 6, score = done / allT.length * 40 + fb / FB_ORDER.length * 15 + q / qn * 30 + (S.rescued ? 15 : 0);
+  const ck = Object.keys(S.checks).length, ckT = Object.keys(CHECKS).length;
+  const qn = S.quiz ? S.quiz.list.length : 6, score = done / allT.length * 35 + fb / FB_ORDER.length * 10 + ck / ckT * 15 + q / qn * 25 + (S.rescued ? 15 : 0);
   const medal = !S.rescued ? ['warn', 'Nicht gerettet', `Du hast ${days} ${days === 1 ? 'Tag' : 'Tage'} durchgehalten und ${S.stage - 1} von ${TOTAL_STAGES} Etappen geschafft – versuch es noch einmal!`] : score >= 80 ? ['medalGold', 'Gold', 'Ökologie-Expertin/Experte!'] : score >= 55 ? ['medalSilver', 'Silber', 'Sehr gut überlebt!'] : ['medalBronze', 'Bronze', 'Gerettet – beim nächsten Mal geht noch mehr.'];
   showModal(`<div style="display:flex;gap:20px;align-items:center"><img class="medal" src="${iconURL(medal[0], 128)}"><div><h1>${medal[1]}: ${medal[2]}</h1><p>Gesamtpunktzahl: <b>${Math.round(score)} / 100</b></p></div></div>
     <div class="row" style="margin:14px 0">
       <div class="stat"><b>${days}</b><span>Tage auf der Insel</span></div><div class="stat"><b>${done} / ${allT.length}</b><span>Aufgaben erfüllt</span></div>
-      <div class="stat"><b>${fb} / ${FB_ORDER.length}</b><span>Feldbuch-Einträge</span></div><div class="stat"><b>${q} / ${qn}</b><span>Quiz richtig</span></div>
+      <div class="stat"><b>${fb} / ${FB_ORDER.length}</b><span>Feldbuch-Einträge</span></div><div class="stat"><b>${ck} / ${ckT}</b><span>Kontrollfragen ★</span></div><div class="stat"><b>${q} / ${qn}</b><span>Quiz richtig</span></div>
       <div class="stat"><b>${S.measurements.length}</b><span>Messungen</span></div><div class="stat"><b>${S.eco.rabbits}</b><span>Kaninchen am Ende</span></div><div class="stat"><b>${S.eco.wolves}</b><span>Wölfe am Ende</span></div></div>
     <h3>Dein Verlauf</h3><table class="t"><tr><th>Tag</th><th>Wetter</th><th>Gesundheit</th><th>Erledigte Aufgaben</th></tr>
     ${S.history.map(h => `<tr><td>${h.day}${h.rescue ? ' (Rettung)' : ''}</td><td>${ico(EVENTS[h.event].icon)} ${EVENTS[h.event].name}</td><td>${Math.round(h.start)} → ${Math.round(h.end)}</td><td>${h.tasks}</td></tr>`).join('')}</table>
@@ -3577,6 +3627,7 @@ function spawnSnakes() {
 }
 /** Alte Spielstände (bis 2.2.5, mit Spinnen) einmalig auf die neue Höhle umstellen */
 function migrateCave() {
+  if (S && !S.checks) S.checks = {};   // Kontrollfragen (2.3.1 zurück): Stände aus 2.2.5–2.3.0 hatten kein S.checks
   if (!S || !S.eco || !Array.isArray(S.mobs)) return;
   const e = S.eco; if (e.bats == null) { e.bats = 24; e.batK = 30; e.batOut = 0; }
   for (const L of [S.ledger, S.periodLedger]) if (L && L.spinne) { L.python = (L.python || 0) + L.spinne; delete L.spinne; }
@@ -4910,6 +4961,15 @@ Object.assign(FACTORS, {
       <div class="term"><b>Dichteabhängige</b> Faktoren wirken stärker, je größer die Population ist (Konkurrenz, Fressfeinde, Krankheiten). <b>Dichteunabhängige</b> Faktoren treffen alle gleich (Dürre, Kälte, Sturm).</div>
       <p><b>Auf der Insel:</b> Das Wetter legt fest, wie viele Kaninchen satt werden (Regen ≈ 17, Dürre ≈ 6). Die Grafik zeigt deine Daten: Jeder Punkt ist ein Morgen auf der Insel.</p>` }
 });
+Object.assign(CHECKS, {
+  biotisch: { q: 'Welcher Faktor ist ein biotischer Umweltfaktor für die Kaninchen der Insel?', o: ['Die Wölfe, die sie jagen', 'Die Luftfeuchtigkeit auf der Lichtung', 'Die Lufttemperatur', 'Die Windgeschwindigkeit'], e: 'Biotische Faktoren gehen von Lebewesen aus – hier vom Räuber Wolf. Feuchtigkeit, Temperatur und Wind sind abiotisch.' },
+  intra: { q: 'Zwei Pythons streiten in der Höhle um denselben Lauerplatz am Ausflugsweg der Fledermäuse. Welche Beziehung liegt zwischen den beiden Pythons vor?', o: ['Intraspezifische Konkurrenz', 'Interspezifische Konkurrenz', 'Räuber-Beute-Beziehung', 'Symbiose'], e: 'Gleiche Art + gleiche begrenzte Ressource = intraspezifische Konkurrenz. Zwischen Python und Fledermaus besteht dagegen eine Räuber-Beute-Beziehung.' },
+  inter: { q: 'Du fängst viele Kaninchen. Was passiert mit den Wölfen?', o: ['Sie finden weniger Beute, werden hungriger und wagen sich näher an dich heran', 'Nichts – Wölfe fressen keine Kaninchen', 'Sie werden satter, weil mehr Platz frei wird', 'Sie vermehren sich schneller'], e: 'Ihr nutzt dieselbe begrenzte Ressource (interspezifische Konkurrenz). Was du fängst, fehlt dem Rudel – Hunger macht es risikobereiter.' },
+  raeuber: { q: 'Ein Wolf greift dich an, weil du seinem Bau zu nahe kommst. Ist das eine Räuber-Beute-Beziehung?', o: ['Nein – das ist Revier- bzw. Jungtierverteidigung; bei Räuber-Beute wird ein Tier als Nahrung erbeutet', 'Ja – jeder Angriff ist eine Räuber-Beute-Beziehung', 'Ja, weil Wölfe Räuber sind', 'Nein, das ist intraspezifische Konkurrenz'], e: 'Nicht jede aggressive Begegnung ist Jagd oder Konkurrenz. Räuber-Beute: Der Wolf frisst Kaninchen. Konkurrenz: Wolf und Mensch wollen dieselben Kaninchen. Am Bau verteidigt er sein Revier.' },
+  netz: { q: 'Nahrungskette: Gras → Kaninchen → Wolf. Welches Lebewesen ist Konsument 2. Ordnung?', o: ['Der Wolf', 'Das Kaninchen', 'Das Gras', 'Keines'], e: 'Gras = Produzent, Kaninchen = Konsument 1. Ordnung (Pflanzenfresser), Wolf = Konsument 2. Ordnung (frisst Pflanzenfresser).' },
+  wechsel: { q: 'Nach einer Dürre greifen die Wölfe häufiger an. Welche Erklärung ist richtig?', o: ['Weniger Wasser → weniger Pflanzen → weniger Kaninchen → hungrige Wölfe; die Konkurrenz um Nahrung verschärft sich', 'Hitze macht Wölfe immer aggressiv – Nahrung spielt keine Rolle', 'Die Wölfe trinken bei Dürre das Wasser weg', 'Dürre erhöht die Zahl der Kaninchen'], e: 'Ein abiotischer Faktor (Wassermangel) verändert über das Nahrungsangebot die biotischen Beziehungen.' },
+  population: { q: 'Die Kaninchen-Population wächst bei normalem Wetter nicht über ca. 14 Tiere hinaus. Wie nennt man diese Obergrenze?', o: ['Kapazität (K)', 'Optimum', 'Toleranzbereich', 'Biomasse'], e: 'Die Kapazität ist die maximale Populationsgröße, die die Ressourcen eines Lebensraums dauerhaft ernähren können.' }
+});
 const QUIZ_BIO = [
   { q: 'Ein Python schnappt in der Höhle eine vorbeifliegende Fledermaus. Welche ökologische Beziehung beschreibt das?', o: ['Räuber-Beute-Beziehung', 'Interspezifische Konkurrenz', 'Intraspezifische Konkurrenz', 'Symbiose'], e: 'Der Python erbeutet und frisst die Fledermaus: Räuber-Beute. Konkurrenz läge vor, wenn zwei Lebewesen um dieselbe Beute wetteifern.' },
   { q: 'Wann spricht man ökologisch von Konkurrenz?', o: ['Wenn mehrere Lebewesen dieselbe begrenzte Ressource nutzen und sich dadurch gegenseitig benachteiligen', 'Wenn ein Tier ein anderes frisst', 'Wenn ein Tier sein Nest gegen einen Eindringling verteidigt', 'Wenn zwei Arten sich gegenseitig nützen'], e: 'Entscheidend sind die gemeinsame Ressource und ihre Begrenztheit. Fressen = Räuber-Beute, Nestverteidigung = Revierverhalten, gegenseitiger Nutzen = Symbiose.' },
@@ -5386,7 +5446,7 @@ function frame(now) {
      SI_SAVE.version             Spielversion
    Alles, was direkt in S liegt, wird ohnehin mitgespeichert.
    ===================================================================== */
-const GAME_VERSION = '2.3.0';
+const GAME_VERSION = '2.3.1';
 const SAVE_KEY = 'si_save', BAK_KEY = 'si_save_bak', SAVE_FMT = 1, SET_KEY = 'si_settings', AUTOSAVE_SEC = 5;
 const SETTINGS = { sound: true, font: 1, calm: false, joy: 'float' };
 let saveExt = {}, saveBroken = false, saveFailed = false, autosaveT = 0, saveRestoredBak = false;
@@ -5943,8 +6003,8 @@ init();
 
     /* Feldbuch */
     if (fbKeys.length) {
-      h += `<section><h2>6. Feldbuch-Einträge</h2><table><tr><th>Eintrag</th><th>Art</th></tr>
-        ${fbKeys.map(k => `<tr><td>${esc(FACTORS[k].name)}</td><td>${k === 'grundlagen' ? 'Grundlagen' : FACTORS[k].bio ? 'biotisch' : 'abiotisch'}</td></tr>`).join('')}</table></section>`;
+      h += `<section><h2>6. Feldbuch-Einträge</h2><table><tr><th>Eintrag</th><th>Art</th><th>Kontrollfrage</th></tr>
+        ${fbKeys.map(k => `<tr><td>${esc(FACTORS[k].name)}</td><td>${k === 'grundlagen' ? 'Grundlagen' : FACTORS[k].bio ? 'biotisch' : 'abiotisch'}</td><td>${CHECKS[k] ? (S.checks && S.checks[k] ? '<span class="ok">✓ gelöst</span>' : 'offen') : '–'}</td></tr>`).join('')}</table></section>`;
     }
 
     /* Fachbegriffe */
@@ -6112,9 +6172,11 @@ init();
   /* ---------- 13.2 Datenzugriff (eine Stelle, leicht an den Speicherstand anzubinden) ---------- */
   // Daten liegen in S und werden mit dem Spielstand gespeichert. „Tag wiederholen“ setzt S zurück;
   // damit Vorhersagen und Begriffe das überstehen, gibt es eine Kopie (SI_SAVE, falls vorhanden, sonst im Speicher).
+  const ASK_PREDICTIONS = false;   // 2.3.1: Vorhersage-Fenster aus (siehe 13.3)
   let memCopy = null;
   function lernData() {
     S.predictions = S.predictions || []; S.predOpen = S.predOpen || {}; S.predAsked = S.predAsked || {}; S.terms = S.terms || {};
+    if (!ASK_PREDICTIONS) for (const k in S.predOpen) delete S.predOpen[k];   // 2.3.1: offene Tipps alter Stände verwerfen (kein Ergebnisfenster mehr)
     return S;
   }
   function copyOut() {
@@ -6134,6 +6196,10 @@ init();
   window.SI_LERN = { data: () => lernData(), TERMS };
 
   /* ---------- 13.3 Vorhersage-Fenster ---------- */
+  /* 2.3.1 (Jakobs Wunsch): Keine Fragen mehr, die sich zwischendurch als Fenster öffnen und das Spiel unterbrechen.
+     Die Vorhersage-Fenster (vor Messungen, beim ersten Hüttenbau, Hypothesen zu Wölfen/Pythons, morgens Kaninchen)
+     sind abgeschaltet. Code bleibt erhalten; true schaltet sie wieder ein. Ausgewertete Vorhersagen alter Stände bleiben im Bericht. */
+  /* ASK_PREDICTIONS steht in 13.2 */
   const esc = s => String(s);
   /** Fragt einen Tipp ab (nur Auswahl). def = { id, title, q, opts:[Text …], intro } → done(index) */
   function askPrediction(def, done) {
@@ -6219,7 +6285,7 @@ init();
   const origMeasure = window.measure;
   window.measure = function () {
     try {
-      if (S && S.inv.kit && S.running && !S.over) {
+      if (ASK_PREDICTIONS && S && S.inv.kit && S.running && !S.over) {
         const ex = measureExperiment(), d = lernData();
         if (ex && !d.predAsked[ex.id]) {
           askPrediction({ id: ex.id, title: ex.title, q: ex.q, opts: ex.opts, intro: 'Ein kleiner Versuch: Stell eine Vermutung auf, dann misst du nach.' }, i => {
@@ -6239,7 +6305,7 @@ init();
   window.doBuild = function (id, opts) {
     try {
       const o = opts && opts.find(x => x.id === id), d = lernData();
-      if (o && o.ok && id.startsWith('hut') && !d.predAsked.huette) {
+      if (ASK_PREDICTIONS && o && o.ok && id.startsWith('hut') && !d.predAsked.huette) {
         const args = arguments;
         askPrediction({ id: 'huette', title: 'Windschutz der Hütte', q: `Wie gut wird deine ${SHELTER_TIERS[+id[3]].name} genau an dieser Stelle vor Wind schützen?`, opts: ['schwach (unter 40 %)', 'mittel (40–70 %)', 'gut (über 70 %)'],
           intro: 'Ein kleiner Versuch: Der Standort entscheidet mit. Was erwartest du?' }, i => {
@@ -6274,6 +6340,7 @@ init();
       intro: 'Die Auflösung bekommst du morgen früh in den Nachrichten aus dem Ökosystem.' }
   ];
   function hypoTick() {
+    if (!ASK_PREDICTIONS) return;
     const d = lernData();
     for (const h of HYPO) {
       if (d.predOpen[h.id] && h.done && h.done()) {
@@ -6294,7 +6361,7 @@ init();
     try {
       const d = lernData();
       if (retry) { copyIn(); return res; }
-      if (n <= 1 || !before) return res;
+      if (!ASK_PREDICTIONS || n <= 1 || !before) return res;
       const e = S.eco;
       // Hypothese vom Vortag auflösen: Fledermäuse ohne Pythons
       if (d.predOpen.schrecken_nest) {
@@ -6350,9 +6417,9 @@ init();
       left += `<div class="si-cat">${CAT_NAME[c]}</div><ul class="si-terms">${ks.map(k => `<li><b>${TERMS[k].term}:</b> ${TERMS[k].def}</li>`).join('')}</ul>`;
     }
     const miss = keys.filter(k => !d.terms[k]), pr = d.predictions, okN = pr.filter(p => p.ok).length;
-    let right = `${head('Vorhersagen')}<h3>Deine Vorhersagen</h3>`;
+    let right = pr.length ? `${head('Vorhersagen')}<h3>Deine Vorhersagen</h3>` : `${head('Fachbegriffe')}`;
     right += pr.length ? `<div class="term">${okN} von ${pr.length} Vorhersagen richtig</div>` + pr.slice(-12).map(p => `<div class="si-predrow">${p.ok ? '✓' : '✗'} <b>${p.title}</b> (Tag ${p.day}): Tipp „${p.guess}“, Ergebnis: ${p.result}</div>`).join('')
-      : '<p>Noch keine Vorhersagen. Vor deiner ersten Messung an einem neuen Ort fragt dich das Spiel nach deinem Tipp.</p>';
+      : '';
     const open = Object.values(d.predOpen); if (open.length) right += open.map(o => `<div class="si-predrow">… <b>${o.title}</b>: Tipp „${o.guess}“, Ergebnis steht noch aus</div>`).join('');
     if (miss.length) right += `<h3>Noch nicht entdeckt (${miss.length})</h3>` + miss.map(k => `<div class="si-lock">🔒 ${TERMS[k].hint}</div>`).join('');
     return { left, right };
