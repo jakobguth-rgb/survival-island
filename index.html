@@ -3756,7 +3756,7 @@ function updateWolf(m, dt) {
     }
     case 'hunt': {
       const r = S.mobs.find(x => x.id === m.prey && !x.dead);
-      if (!r || m.t <= 0) { m.state = 'roam'; m.t = rand(2, 4); return; }
+      if (!r || m.t <= 0 || S.eco.rabbits <= RABBIT_REFUGE) { m.state = 'roam'; m.t = rand(2, 4); return; }   // 2.5: die letzten Tiere bleiben im Bau (Refugium)
       steer(m, r.x, r.y, D.run * 0.92, dt);
       if (dist(m.x, m.y, r.x, r.y) < 16) wolfCatch(m, r);
       if (sees && wolfWants(m) && dp < 140) { m.state = 'circle'; }
@@ -3784,7 +3784,7 @@ function updateWolf(m, dt) {
         if (dist(m.x, m.y, g.x, g.y) > 10) steer(m, g.x, g.y, D.walk, dt); else m.state = 'rest';
         return;
       }
-      if (e.wolfHunger > 45 && m === alpha) {                               // Jagd: nächstes Kaninchen in Reichweite
+      if (e.wolfHunger > 45 && m === alpha && e.rabbits > RABBIT_REFUGE) {   // Jagd: nächstes Kaninchen in Reichweite (nicht die letzten im Bau)
         let best = null, bd = 300;
         for (const r of S.mobs) if (r.kind === 'rabbit' && !r.dead) { const d = dist(m.x, m.y, r.x, r.y); if (d < bd) { bd = d; best = r; } }
         if (best) { for (const w of S.mobs) if (w.kind === 'wolf' && !FIGHT.includes(w.state) && ['roam', 'alert'].includes(w.state) && dist(w.x, w.y, m.x, m.y) < 320) { w.state = 'hunt'; w.prey = best.id; w.t = 9; } return; }
@@ -3800,6 +3800,7 @@ function updateWolf(m, dt) {
     }
   }
 }
+const RABBIT_REFUGE = 2;   // 2.5: So viele Kaninchen finden immer Schutz im Bau – Wölfe rotten sie nicht aus (Spieler aber schon: Übernutzung)
 function wolfCatch(w, r) {
   const e = S.eco;
   r.dead = true; e.rabbits = Math.max(0, e.rabbits - 1); e.wolfHunger = Math.max(0, e.wolfHunger - 40);
@@ -4297,7 +4298,8 @@ function bioNewDay(n, prevEv, retry) {
     const N0 = e.rabbits; let N = N0 > K ? N0 - Math.ceil((N0 - K) * 0.5) : N0 + Math.round(0.5 * N0 * (1 - N0 / K));
     N = clamp(N, N0 > 0 ? 1 : 0, 30);
     // 2. Nachtjagd der Wölfe
-    let eaten = 0; if (e.wolves > 0 && N > 2) eaten = Math.min(N - 2, Math.round(e.wolves * 0.6 + Math.random() * 0.8));
+    // 2.5: Je seltener die Beute, desto seltener der Jagderfolg (funktionelle Reaktion) – so kann sich die Population erholen
+    let eaten = 0; if (e.wolves > 0 && N > RABBIT_REFUGE) eaten = Math.min(N - RABBIT_REFUGE, Math.floor(e.wolves * 1.2 * N / (N + 5) + Math.random()));
     N -= eaten;
     e.wolfHunger = clamp(e.wolfHunger + 35 - eaten * 25, 10, 100);
     // 3. Schlingen des Spielers (Fangerfolg hängt von der Populationsdichte ab) – hungrige Wölfe plündern sie
@@ -4756,7 +4758,7 @@ function audioInit() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   try {
     const C = AU.ctx = new AC();
-    AU.master = C.createGain(); AU.master.gain.value = AU.on ? 0.55 : 0; AU.master.connect(C.destination);
+    AU.master = C.createGain(); AU.master.gain.value = AU.on ? (SETTINGS.vol || 0.55) : 0; AU.master.connect(C.destination);
     AU.sfx = C.createGain(); AU.sfx.connect(AU.master);
     AU.amb = C.createGain(); AU.amb.gain.value = 0; AU.amb.connect(AU.master);
     const len = C.sampleRate * 2, buf = C.createBuffer(1, len, C.sampleRate), d = buf.getChannelData(0);
@@ -4767,7 +4769,7 @@ function audioInit() {
     const o = C.createOscillator(); o.type = 'sine'; o.frequency.value = 48; AU.caveG = C.createGain(); AU.caveG.gain.value = 0; o.connect(AU.caveG); AU.caveG.connect(AU.amb); o.start();
   } catch (e) { AU.ctx = null; }
 }
-function toggleSound() { AU.on = !AU.on; audioInit(); if (AU.master) AU.master.gain.setTargetAtTime(AU.on ? 0.55 : 0, AU.ctx.currentTime, 0.05); toast(AU.on ? 'Ton an' : 'Ton aus', AU.on ? 'sound' : 'mute'); const b = $('btnSound'); if (b) b.querySelector('img').src = iconURL(AU.on ? 'sound' : 'mute'); }
+function toggleSound() { AU.on = !AU.on; audioInit(); if (AU.master) AU.master.gain.setTargetAtTime(AU.on ? (SETTINGS.vol || 0.55) : 0, AU.ctx.currentTime, 0.05); toast(AU.on ? 'Ton an' : 'Ton aus', AU.on ? 'sound' : 'mute'); const b = $('btnSound'); if (b) b.querySelector('img').src = iconURL(AU.on ? 'sound' : 'mute'); }
 function tone(f0, f1, dur, type = 'sine', vol = 0.2, delay = 0) {
   const C = AU.ctx; if (!C) return; const t = C.currentTime + delay, o = C.createOscillator(), g = C.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
@@ -5446,9 +5448,9 @@ function frame(now) {
      SI_SAVE.version             Spielversion
    Alles, was direkt in S liegt, wird ohnehin mitgespeichert.
    ===================================================================== */
-const GAME_VERSION = '2.4.0';
+const GAME_VERSION = '2.5.0';
 const SAVE_KEY = 'si_save', BAK_KEY = 'si_save_bak', SAVE_FMT = 1, SET_KEY = 'si_settings', AUTOSAVE_SEC = 5;
-const SETTINGS = { sound: true, font: 1, calm: false, joy: 'float' };
+const SETTINGS = { sound: true, font: 1, calm: false, joy: 'float', vol: 0.55, wake: true };
 let saveExt = {}, saveBroken = false, saveFailed = false, autosaveT = 0, saveRestoredBak = false;
 const saveLoadHooks = [];
 /* ---------- Speicherort (2.1.1) ----------
@@ -5675,9 +5677,10 @@ function applySettings() {
   document.documentElement.style.setProperty('--fz', SETTINGS.font);
   document.body.classList.toggle('calm', !!SETTINGS.calm);
   if (SETTINGS.joy !== 'fixed') SETTINGS.joy = 'float';
+  SETTINGS.vol = [0.3, 0.55, 0.85].includes(+SETTINGS.vol) ? +SETTINGS.vol : 0.55; SETTINGS.wake = SETTINGS.wake !== false;
   document.body.classList.toggle('joyFloat', SETTINGS.joy === 'float');
   AU.on = SETTINGS.sound !== false;
-  if (AU.master && AU.ctx) AU.master.gain.setTargetAtTime(AU.on ? 0.55 : 0, AU.ctx.currentTime, 0.05);
+  if (AU.master && AU.ctx) AU.master.gain.setTargetAtTime(AU.on ? (SETTINGS.vol || 0.55) : 0, AU.ctx.currentTime, 0.05);
   const b = $('btnSound'); if (b) b.querySelector('img').src = iconURL(AU.on ? 'sound' : 'mute');
   if (S) layoutPanels();
 }
@@ -5686,9 +5689,11 @@ function renderSettings() {
   const el = $('setBody'); if (!el) return;
   const seg = (k, opts) => `<span class="seg">${opts.map(([v, t]) => `<button class="${SETTINGS[k] === v ? 'on' : ''}" onclick='setSetting("${k}", ${JSON.stringify(v)})'>${t}</button>`).join('')}</span>`;
   el.innerHTML = `<div class="setrow"><div><b>Ton</b><small>Geräusche und Musik der Insel (Taste M)</small></div>${seg('sound', [[true, 'An'], [false, 'Aus']])}</div>
+    <div class="setrow"><div><b>Lautstärke</b><small>Für den Klassenraum lieber leise oder mit Kopfhörern</small></div>${seg('vol', [[0.3, 'Leise'], [0.55, 'Mittel'], [0.85, 'Laut']])}</div>
     <div class="setrow"><div><b>Schriftgröße</b><small>Vergrößert Anzeigen, Menüs und Fenster</small></div>${seg('font', [[1, 'Normal'], [1.15, 'Groß'], [1.3, 'Sehr groß']])}</div>
     <div class="setrow"><div><b>Ruhige Darstellung</b><small>Weniger Animationen und Übergänge in Menüs und Fenstern</small></div>${seg('calm', [[false, 'Aus'], [true, 'An']])}</div>
     <div class="setrow"><div><b>Joystick (iPad/Handy)</b><small>„Wo ich tippe“: Der Joystick erscheint dort, wo dein linker Daumen auf der linken Bildschirmhälfte aufsetzt. „Fest“: immer unten links.</small></div>${seg('joy', [['float', 'Wo ich tippe'], ['fixed', 'Fest']])}</div>
+    ${navigator.wakeLock ? `<div class="setrow"><div><b>Bildschirm wach halten</b><small>Verhindert, dass iPad oder Handy beim Lesen dunkel wird (nur während des Spiels)</small></div>${seg('wake', [[true, 'An'], [false, 'Aus']])}</div>` : ''}
     <div class="setrow"><div><b>Spielstand</b><small>${(() => { const d = readSave(); return d ? saveSummary(d) : 'Kein Spielstand gespeichert'; })()}</small></div><button class="mbtn sec" onclick="showSaveIO()">Sichern / laden</button></div>${storeNote()}`;
 }
 function showSettings(back) {
@@ -5734,7 +5739,7 @@ function showStart() {
       <div class="tlabel">${d ? (d.finished ? 'Dein Ergebnis' : 'Weiter geht’s') : 'Los geht’s'}</div>
       ${primary}
       <div class="ttiles">${tiles.join('')}</div>
-      <div class="tbar">${pill('help', 'Anleitung', 'showGuide()')}${pill('kit', 'Einstellungen', 'showSettings()')}</div>
+      <div class="tbar">${pill('help', 'Anleitung', 'showGuide()')}${pill('kit', 'Einstellungen', 'showSettings()')}${typeof window.showTeacher === 'function' ? pill('learn', 'Für Lehrkräfte', 'showTeacher()') : ''}</div>
       ${vtag}
     </div></div>`;
 }
@@ -5756,7 +5761,7 @@ function showPauseMenu() {
   const item = (ic, t, fn, cls = '') => `<button class="mitem ${cls}" onclick="${fn}">${ico(ic)}<span>${t}</span></button>`;
   const rep = typeof window.showReport === 'function';
   showModal(`<h2>${ico('rest')} Pause</h2>
-    <p style="color:var(--muted);margin-top:0">Tag ${S.day} · ${timeStr()} Uhr · Etappe ${Math.min(S.stage, TOTAL_STAGES)} von ${TOTAL_STAGES}</p>
+    <p style="color:var(--muted);margin-top:0">Tag ${S.day} · ${timeStr()} Uhr · Etappe ${Math.min(S.stage, TOTAL_STAGES)} von ${TOTAL_STAGES}${typeof window.playTimeText === 'function' ? ' · Spielzeit ' + playTimeText() : ''}</p>
     <div class="mlist" style="min-width:min(380px,80vw)">
       ${item('player', 'Weiterspielen', 'closeModal()', 'pri')}
       ${item('help', 'Hilfe & Steuerung', 'showHelp()')}
@@ -5766,6 +5771,7 @@ function showPauseMenu() {
       ${rep ? item('book', 'Abschlussbericht', 'showReport()') : ''}
       ${item('check', 'Jetzt speichern', "writeSave()&&toast(STORE.persistent?'Spiel gespeichert.':'Gespeichert – aber nur in diesem Fenster. Sichere es zusätzlich als Datei.','check',STORE.persistent?'good':'warn')")}
       ${item('book', 'Spielstand sichern / laden', 'showSaveIO()')}
+      ${typeof window.showLessonEnd === 'function' ? item('rest', 'Stunde beenden', 'showLessonEnd()') : ''}
       ${item('map', 'Speichern & zum Hauptmenü', 'toTitle()')}
       ${item('palm', 'Neues Spiel', 'newGameConfirm()')}
     </div><div class="vtag">Version ${GAME_VERSION} · Dein Spiel wird automatisch gespeichert.</div>`);
@@ -5959,7 +5965,7 @@ init();
     let h = `<div class="rpPaper">
       <h1>Abschlussbericht · Survival Island 2.0</h1>
       <p class="rpSub">Lernspiel zu abiotischen und biotischen Umweltfaktoren</p>
-      <div class="rpMeta"><div>Name: <span>${esc(rpName) || '&nbsp;'}</span></div><div>Datum: <span>${date}</span></div></div>
+      <div class="rpMeta"><div>Name: <span>${esc(rpName) || '&nbsp;'}</span></div><div>Datum: <span>${date}</span></div>${typeof window.playTimeText === 'function' ? `<div>Spielzeit: <span>${playTimeText()}</span></div>` : ''}</div>
       <section><h2>1. Überblick</h2><div class="rpStats">
         <div><b>${days}</b><span>${days === 1 ? 'Tag' : 'Tage'} auf der Insel (${status})</span></div>
         <div><b>${Math.max(0, (S.stage || 1) - 1)} / ${TOTAL_STAGES}</b><span>Etappen geschafft</span></div>
@@ -8733,6 +8739,153 @@ body.calm #toasts .toast{transition:none;animation:none!important}
       ctx.save(); ctx.translate((o.sx || 0) * off, (o.sy || 0) * off + bob); f(o); ctx.restore();
     };
   }
+})();
+</script>
+<!-- =====================================================================
+     17  UNTERRICHT & NUTZUNG (2.5.0)
+     Spielzeit, „Stunde beenden“ (Rückblick + Sicherung), Seite für Lehrkräfte,
+     Bildschirm wach halten, dauerhaften Speicher anfragen.
+     Eigener Block: hängt sich nur über globale Funktionen ein.
+     ===================================================================== -->
+<style id="useCSS">
+.lsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.lsGrid .stat{min-width:0}
+.lsGrid .stat b{display:block;font-size:22px}
+.lsGrid .stat span{font-size:13px;color:var(--muted)}
+.lsGrid .stat.up b{color:#7ee08a}
+.tchSec{margin:14px 0 4px}
+.tchList{margin:4px 0 0;padding-left:20px;line-height:1.55}
+.tchList li{margin:2px 0}
+.tchStages{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px;margin:6px 0;padding:0;list-style:none;counter-reset:st}
+.tchStages li{counter-increment:st;font-size:14.5px}
+.tchStages li::before{content:counter(st) ". ";color:var(--muted);font-weight:700}
+.tchTerms{columns:2 260px;column-gap:20px;font-size:13.5px;line-height:1.45}
+.tchTerms div{break-inside:avoid;margin:0 0 6px}
+#title .tbar{flex-wrap:wrap}
+#title .tpill{flex:1 1 112px;min-width:0;white-space:nowrap}
+</style>
+<script id="useJS">
+(function () {
+  const IDLE_SEC = 120;                       // ohne Eingabe länger als 2 Min. zählt nicht als Spielzeit
+  let lastInput = Date.now(), sessSec = 0, base = null;
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(t => addEventListener(t, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
+
+  /* ---------- Spielzeit (übersteht „Tag wiederholen“, gehört zum Spielstand) ---------- */
+  const total = () => +(SI_SAVE.get('spielzeit', 0)) || 0;
+  function fmtDur(sec) {
+    const m = Math.round(sec / 60);
+    if (m < 1) return 'unter 1 Min.';
+    if (m < 60) return m + ' Min.';
+    const h = Math.floor(m / 60), r = m % 60;
+    return h + ' Std.' + (r ? ' ' + r + ' Min.' : '');
+  }
+  window.playTimeText = () => fmtDur(total());
+  const counts = () => ({
+    day: S.day, stage: Math.min(S.stage, TOTAL_STAGES),
+    fb: FB_ORDER.filter(k => S.fieldbook && S.fieldbook[k]).length,
+    terms: Object.keys(S.terms || {}).length,
+    meas: (S.measurements || []).length,
+    tasks: (S.doneTasks || []).length
+  });
+  setInterval(() => {
+    if (!S || !S.running || S.over || document.hidden || titleOpen()) return;
+    if (!base) base = counts();
+    if (Date.now() - lastInput > IDLE_SEC * 1000) return;
+    sessSec++; SI_SAVE.set('spielzeit', total() + 1);
+  }, 1000);
+
+  /* ---------- Stunde beenden: speichern, Rückblick, Sicherung als Datei ---------- */
+  const lastExport = () => { const t = +(lsGet('si_lastExport') || 0); return t || 0; };
+  const origExport = window.exportSave;
+  window.exportSave = function () { const r = origExport.apply(this, arguments); lsSet('si_lastExport', String(Date.now())); if ($('lsBak')) $('lsBak').innerHTML = bakText(); return r; };
+  function bakText() {
+    const t = lastExport();
+    if (!t) return STORE.persistent ? 'Noch nie als Datei gesichert. Der Spielstand liegt nur in diesem Browser.' : '<b>Noch nie als Datei gesichert – und dieser Browser speichert nicht dauerhaft!</b>';
+    const d = Math.floor((Date.now() - t) / 86400000);
+    return 'Zuletzt als Datei gesichert: ' + (d < 1 ? 'heute' : d === 1 ? 'gestern' : 'vor ' + d + ' Tagen') + '.';
+  }
+  window.showLessonEnd = function () {
+    if (!S || !S.running) return;
+    const saved = writeSave();
+    const now = counts(), b = base || now;
+    const stat = (v, d, t) => `<div class="stat${d > 0 ? ' up' : ''}"><b>${v}${d > 0 ? ` <small style="font-size:14px">+${d}</small>` : ''}</b><span>${t}</span></div>`;
+    const next = todaysTasks().find(t => !t.ok());
+    const remind = !lastExport() || Date.now() - lastExport() > 3 * 86400000 || !STORE.persistent;
+    showModal(`<h2>${ico('rest')} Stunde beenden</h2>
+      <p style="margin-top:0">${saved ? `${ico('check')} Dein Spiel ist gespeichert.` : `${ico('warn')} Speichern im Browser war nicht möglich – sichere dein Spiel unten als Datei.`} Beim nächsten Mal geht es über <b>Fortsetzen</b> genau hier weiter.</p>
+      <h3 class="tchSec">Das hast du in dieser Sitzung geschafft</h3>
+      <div class="lsGrid">
+        ${stat(fmtDur(sessSec), 0, 'Spielzeit heute')}
+        ${stat('Tag ' + now.day, now.day - b.day, 'auf der Insel')}
+        ${stat(now.stage + ' / ' + TOTAL_STAGES, now.stage - b.stage, 'Etappe')}
+        ${stat(now.fb + ' / ' + FB_ORDER.length, now.fb - b.fb, 'Feldbuch-Einträge')}
+        ${stat(now.terms, now.terms - b.terms, 'Fachbegriffe')}
+        ${stat(now.meas, now.meas - b.meas, 'Messungen')}
+      </div>
+      <p style="color:var(--muted);font-size:13.5px;margin:0">Gesamte Spielzeit: ${fmtDur(total())}</p>
+      ${next ? `<div class="explain"><b>Nächstes Mal:</b> Etappe ${now.stage} „${STAGE_NAMES[S.stage] || ''}“ – ${kt(next.t)}</div>` : ''}
+      <div class="explain" style="${remind ? 'border-left-color:var(--warn)' : ''}"><span id="lsBak">${bakText()}</span> Eine Sicherungsdatei schützt deinen Fortschritt, falls der Browser seine Daten löscht oder du das Gerät wechselst.</div>
+      <div class="mlist" style="margin-top:12px">
+        <button class="mitem${remind ? ' pri' : ''}" onclick="exportSave()">${ico('check')}<span>Spielstand als Datei sichern<small>Lädt eine .json-Datei herunter</small></span></button>
+        ${typeof window.showReport === 'function' ? `<button class="mitem" onclick="showReport()">${ico('book')}<span>Abschlussbericht ansehen<small>Zwischenstand drucken oder als Datei speichern</small></span></button>` : ''}
+        <button class="mitem${remind ? '' : ' pri'}" onclick="toTitle()">${ico('map')}<span>Zum Hauptmenü<small>Spiel ist gespeichert – Gerät kann ausgeschaltet werden</small></span></button>
+        <button class="mitem" onclick="closeModal()">${ico('player')}<span>Doch weiterspielen</span></button>
+      </div>`);
+    modalKeys = k => { if (k === 'Enter') closeModal(); };
+  };
+
+  /* ---------- Seite für Lehrkräfte ---------- */
+  window.showTeacher = function () {
+    const terms = window.TERMS || {}, cats = { grundlagen: 'Grundlagen', abiotisch: 'Abiotische Faktoren', biotisch: 'Biotische Faktoren' };
+    const byCat = {}; Object.values(terms).forEach(t => (byCat[t.cat] = byCat[t.cat] || []).push(t));
+    const termHTML = Object.keys(cats).filter(c => byCat[c]).map(c => `<h4 style="margin:10px 0 4px">${cats[c]}</h4><div class="tchTerms">${byCat[c].map(t => `<div><b>${t.term}:</b> ${t.def}</div>`).join('')}</div>`).join('');
+    const stages = Object.keys(STAGE_NAMES).map(Number).sort((a, b) => a - b).map(n => `<li>${STAGE_NAMES[n]} <span style="color:var(--muted)">(${(TASKS[n] || []).length} Aufgaben)</span></li>`).join('');
+    showModal(`<h2>${ico('learn')} Für Lehrkräfte</h2>
+      <p style="margin-top:0">Survival Island ist ein Einzelspiel für den Biologieunterricht (Oberstufe, Ökologie). Jede Schülerin und jeder Schüler spielt auf dem eigenen Gerät – ohne Anmeldung, ohne Server, ohne Datenübertragung. Alles bleibt auf dem Gerät.</p>
+      <h3 class="tchSec">${ico('eco')} Inhalte</h3>
+      <ul class="tchList">
+        <li><b>Abiotische Faktoren:</b> Licht, Temperatur, Wasser/Feuchtigkeit, Wind, Salzgehalt, Sauerstoff – mit Messkoffer an verschiedenen Standorten messen und vergleichen.</li>
+        <li><b>Toleranz und Optimum:</b> Die eigenen Lebensanzeigen reagieren auf die Faktoren; Pessimum und Toleranzgrenzen werden spürbar.</li>
+        <li><b>Biotische Faktoren:</b> Konkurrenz mit dem Wolfsrudel um Kaninchen, Räuber-Beute-Beziehung, Kapazität und Populationsschwankungen je nach Wetter, Nahrungsnetz in der Höhle (Fledermäuse, Guano, Höhlenschrecken, Pythons).</li>
+        <li><b>Erkenntnisweg:</b> Beobachten, messen, protokollieren im Feldbuch, Kontrollfragen, Abschluss-Quiz und Transferfragen im Abschlussbericht.</li>
+      </ul>
+      <h3 class="tchSec">${ico('map')} Ablauf: ${TOTAL_STAGES} Etappen</h3>
+      <ol class="tchStages">${stages}</ol>
+      <p style="color:var(--muted);font-size:13.5px;margin:4px 0 0">Ein Spieltag dauert etwa 1,5 Minuten. Das Spiel ist auf mehrere Stunden angelegt; der Stand wird laufend automatisch gespeichert.</p>
+      <h3 class="tchSec">${ico('check')} Im Unterricht</h3>
+      <ul class="tchList">
+        <li><b>Start:</b> Link öffnen und „Zum Home-Bildschirm“ hinzufügen (iPad/Handy) oder die HTML-Datei direkt im Browser öffnen. Wer neu ist, beginnt mit dem <b>Tutorial</b> im Hauptmenü.</li>
+        <li><b>Ende der Stunde:</b> Menü (☰ bzw. Esc) → <b>Stunde beenden</b>. Das speichert, zeigt einen kurzen Rückblick und bietet die Sicherung als Datei an.</li>
+        <li><b>Ergebnis abgeben:</b> Menü → <b>Abschlussbericht</b>: Name eintragen, dann drucken (auch als PDF) oder als Datei speichern. Der Bericht enthält Messwerte, Populationsdiagramm, Feldbuch, Fachbegriffe, Quiz und Transferfragen – auch schon als Zwischenstand.</li>
+        <li><b>Spielstand sichern:</b> Safari kann Daten von Webseiten löschen, die länger als eine Woche nicht geöffnet wurden. Als App vom Home-Bildschirm gilt das nicht. Zur Sicherheit über <b>Spielstand sichern / laden</b> eine Datei anlegen – damit geht es auch auf einem anderen Gerät weiter.</li>
+        <li><b>Im Klassenraum:</b> Kopfhörer oder Ton aus (Taste M oder Einstellungen; dort auch Lautstärke). Für Schülerinnen und Schüler, die mehr Ruhe brauchen: <b>Schriftgröße</b> und <b>ruhige Darstellung</b> in den Einstellungen.</li>
+        <li><b>Hängengeblieben?</b> Der Pfeil am Bildschirmrand zeigt zum nächsten Aufgabenziel, die Aufgabenliste steht oben rechts. Wer zusammenbricht, wiederholt den Tag – nichts geht verloren.</li>
+      </ul>
+      <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">${ico('book')} Alle ${Object.keys(terms).length} Fachbegriffe im Spiel</summary>${termHTML}</details>
+      <p class="vtag" style="margin-top:12px">Version ${GAME_VERSION}</p>
+      <p class="mrow"><button class="mbtn" onclick="${titleOpen() ? 'closeModal()' : 'showPauseMenu()'}">Zurück</button></p>`, { wide: true });
+    modalKeys = k => { if (k === 'Enter') closeModal(); };
+  };
+
+  /* ---------- Bildschirm wach halten (iPad/Handy dimmen sonst während des Lesens ab) ---------- */
+  let lock = null;
+  async function wantLock() {
+    const want = SETTINGS.wake !== false && S && S.running && !S.over && !document.hidden && !titleOpen();
+    try {
+      if (want && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+      else if (!want && lock) { const l = lock; lock = null; await l.release(); }
+    } catch (e) { lock = null; }
+  }
+  window.wakeLockSupported = () => !!navigator.wakeLock;
+  setInterval(wantLock, 3000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(wantLock, 300); });
+  addEventListener('pointerdown', () => { if (!lock) wantLock(); }, { passive: true });   // manche Browser verlangen eine Berührung
+
+  /* ---------- Browser bitten, den Spielstand nicht automatisch zu löschen ---------- */
+  try { if (STORE.persistent && navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist().catch(() => {}); }).catch(() => {}); } catch (e) {}
+
+  /* ---------- Neues Spiel: Spielzeit startet bei 0 (saveExt wird ohnehin geleert) ---------- */
+  SI_SAVE.onLoad(() => { base = null; });
 })();
 </script>
 </body>
