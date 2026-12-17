@@ -1411,7 +1411,7 @@ function findInteraction() {
   for (const o of near) {
     const a = (() => { switch (o.type) {
       case 'crate': if (!o.opened) return { label: 'Strandgut-Kiste öffnen', icon: 'crate', ok: true, act: () => openCrate(o) }; break;
-      case 'tree': { const n = inv.axe ? 3 : 2; return o.wood > 0 ? { label: `Holz sammeln (+${n}${inv.axe ? ', Steinaxt' : ''})`, icon: inv.axe ? 'axe' : 'wood', ok: true, act: () => { o.wood--; inv.wood += n; toast(`+${n} Holz`, 'wood'); } } : { label: 'Kein Holz mehr – wächst nach', icon: 'tree', ok: false }; }
+      case 'tree': if (window.treeAction) return treeAction(o); { const n = inv.axe ? 3 : 2; return o.wood > 0 ? { label: `Holz sammeln (+${n}${inv.axe ? ', Steinaxt' : ''})`, icon: inv.axe ? 'axe' : 'wood', ok: true, act: () => { o.wood--; inv.wood += n; toast(`+${n} Holz`, 'wood'); } } : { label: 'Kein Holz mehr – wächst nach', icon: 'tree', ok: false }; }
       case 'palm': return o.coco >= 1 ? { label: 'Kokosnuss essen', icon: 'coconut', ok: true, act: () => { o.coco--; eat('Kokosnuss', 15, 8); } } : { label: 'Keine Kokosnüsse mehr', icon: 'palm', ok: false };
       case 'bush': if (o.fruit >= 1) return { label: 'Beeren essen', icon: 'berry', ok: true, act: () => { o.fruit -= 1; eat('Beeren', 11, 3); S.flags.berries = true; unlock('licht'); } };
         return { label: 'Keine Früchte', icon: 'bush', ok: false, why: ev.drought ? 'Dürre: zu wenig Wasser' : (o.light ?? 0) < 0.3 ? `Zu wenig Licht (${Math.round((o.light ?? 0) * 100)} %) für Fotosynthese` : 'Früchte reifen noch …' };
@@ -3295,7 +3295,7 @@ function startDay(n, retry) {
   let stormMsg = '';
   if (n > 1 && !retry) for (const o of objects) {    // Nachwachsen über Nacht (nicht erneut beim Wiederholen)
     if (o.type === 'palm') o.coco = Math.min(2, o.coco + (ev.drought ? 0 : 1));
-    if (o.type === 'tree') o.wood = Math.min(3, o.wood + 1);
+    if (o.type === 'tree' && !window.treeAction) o.wood = Math.min(3, o.wood + 1);   // 2.6.0: Bäume wachsen nach dem Fällen nach (Block 18)
     if (o.type === 'rock') o.stones = Math.min(2, o.stones + 1);
     if (o.type === 'blueberry' && o.growth >= 1) o.eaten = false;
   }
@@ -5448,7 +5448,7 @@ function frame(now) {
      SI_SAVE.version             Spielversion
    Alles, was direkt in S liegt, wird ohnehin mitgespeichert.
    ===================================================================== */
-const GAME_VERSION = '2.5.0';
+const GAME_VERSION = '2.6.0';
 const SAVE_KEY = 'si_save', BAK_KEY = 'si_save_bak', SAVE_FMT = 1, SET_KEY = 'si_settings', AUTOSAVE_SEC = 5;
 const SETTINGS = { sound: true, font: 1, calm: false, joy: 'float', vol: 0.55, wake: true };
 let saveExt = {}, saveBroken = false, saveFailed = false, autosaveT = 0, saveRestoredBak = false;
@@ -7751,8 +7751,12 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   const FENCE_POSTS = [-12, 0, 12], FENCE_PR = 8;   // unsichtbare Pfosten-Kreise (Kollision)
   const WB_REACH = 140;               // Werkbank muss so nah sein
   const RACK_MAX = 4, RAIN_MAX = 6;
-  const CAMP_IDS = ['fence', 'gate', 'workbench', 'storage', 'rack', 'raincatch', 'gardenbed', 'bedroll'];
-  const isFenceType = t => t === 'fence' || t === 'gate';
+  const CAMP_IDS = ['fence', 'gate', 'workbench', 'storage', 'rack', 'raincatch', 'gardenbed', 'bedroll', 'fenceS', 'fenceL', 'fpost', 'still', 'rod'];
+  /* 2.6.0 Zaun-Baukasten: halbe Länge je Zaun-Teil (Pfosten = Knoten ohne Länge) */
+  const FENCE_T = { fence: 18, gate: 18, fenceS: 10, fenceL: 36, fpost: 0 };
+  const isFenceType = t => FENCE_T[t] !== undefined;
+  const fHalf = o => o.type === 'fpost' ? 0 : (o.len || FENCE_T[o.type] || FENCE_HALF);
+  const STILL_MAX = 4;
   const calm = () => document.body.classList.contains('calm');
 
   /* ---------- Gegenstand Dörrfleisch ---------- */
@@ -7760,14 +7764,42 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   INV_DEF.jerky = { ic: 'jerky', n: 'Dörrfleisch' };
   INV_TIP.jerky = 'Getrocknetes Fleisch: verdirbt nicht und lockt keine Wölfe an. Zahl drücken oder antippen = essen (+22 Energie).';
   const _newState = newState;
-  newState = function () { const s = _newState.apply(this, arguments); s.inv.jerky = 0; return s; };
-  const fixState = () => { if (S && S.inv && !(S.inv.jerky >= 0)) S.inv.jerky = 0; };
+  newState = function () { const s = _newState.apply(this, arguments); s.inv.jerky = 0; s.inv.rod = 0; return s; };
+  if (!INV.some(r => r[0] === 'rod')) INV.push(['rod', 'fishrod', 'Angelrute']);
+  INV_DEF.rod = { ic: 'fishrod', n: 'Angelrute' };
+  INV_TIP.rod = 'Am Ufer (Teich oder Meer) Zahl drücken oder antippen = Angel auswerfen.';
+  if (!TOOL_KEYS.includes('rod')) TOOL_KEYS.push('rod');
+  const fixState = () => { if (S && S.inv) { if (!(S.inv.jerky >= 0)) S.inv.jerky = 0; if (!(S.inv.rod >= 0)) S.inv.rod = 0; } };
   try { SI_SAVE.onLoad(fixState); } catch (e) {}
   const _selectSlot = selectSlot;
   selectSlot = function (i) {
-    try { syncSlots(); if (S.slots[i] === 'jerky') { eatJerky(); return; } } catch (e) {}
+    try { syncSlots(); if (S.slots[i] === 'jerky') { eatJerky(); return; } if (S.slots[i] === 'rod') { castRod(); return; } } catch (e) {}
     return _selectSlot.apply(this, arguments);
   };
+  /* 2.6.0 Angeln vom Ufer: Anbeißen hängt im Teich vom gelösten Sauerstoff ab */
+  let fishBusy = 0;
+  function castRod() {
+    const p = S.player; if (!S.running || S.over || p.inside) return;
+    if (p.swim || p.dive) { toast('Zum Angeln stell dich ans Ufer – im Wasser verscheuchst du die Fische.', 'fishrod', 'warn'); return; }
+    const w = nearWater(p.x, p.y);
+    if (!w.fresh && !w.sea) { toast('Stell dich ans Ufer vom Teich oder ans Meer, dann wirf die Angel aus.', 'fishrod', 'warn'); return; }
+    if (performance.now() < fishBusy) return;
+    fishBusy = performance.now() + 2600; sfx('swing'); floatText(p.x, p.y - 40, 'Angel ausgeworfen …', '#9fd8ff');
+    const sx = p.x, sy = p.y, fresh = w.fresh;
+    setTimeout(() => {
+      if (!S.running || S.over) return;
+      if (dist(sx, sy, S.player.x, S.player.y) > 40) { floatText(S.player.x, S.player.y - 40, 'Angel eingeholt', '#ccc'); return; }
+      const act = fresh ? fishActivity() : 0.65;
+      if (Math.random() < (fresh ? 0.2 + act * 0.6 : 0.55)) {
+        eat(fresh ? 'Geangelter Teichfisch' : 'Geangelter Meeresfisch', 24, 3); S.flags.fish = true; S.flags.rodFish = (S.flags.rodFish || 0) + 1;
+        burst(S.player.x, S.player.y - 20, 'star', calm() ? 3 : 8);
+        learn('rodFish', 'Fische atmen den im Wasser <b>gelösten Sauerstoff</b>. Warmes Wasser kann weniger Sauerstoff lösen – dann sind die Fische träge und beißen seltener an. Sauerstoff und Temperatur sind abiotische Faktoren.');
+      } else {
+        sfx('nope');
+        toast(fresh && act < 1 ? `Nichts gebissen. Wenig gelöster Sauerstoff im Teich (${fmt(envZone(Z.POND).o2water, 1)} mg/L) – die Fische sind träge.` : 'Nichts gebissen – versuch es gleich noch einmal.', 'fishrod', 'warn');
+      }
+    }, 2200);
+  }
   function eatJerky() {
     fixState(); if (S.inv.jerky <= 0) return;
     S.inv.jerky--; eat('Dörrfleisch', 22, 0);
@@ -7785,6 +7817,11 @@ body.calm #toasts .toast{transition:none;animation:none!important}
     raincatch(c) { poly(c, [3, 6, 29, 6, 20, 15, 12, 15]); P(c, '#4caf50'); rrect(c, 9, 15, 14, 14, 3); P(c, grad(c, 0, 15, 0, 29, ['#a8743f', '#6b4220'])); rrect(c, 11, 19, 10, 8, 2); P(c, '#4fb3e8', null); [9, 13, 17].forEach((x, i) => { c.beginPath(); c.moveTo(x + 4, 0 + i); c.lineTo(x + 3, 3 + i); P(c, null, '#7cc8f5', 1.6); }); },
     gardenbed(c) { rrect(c, 2, 16, 28, 12, 3); P(c, '#9e9e9e'); rrect(c, 5, 18, 22, 8, 2); P(c, '#4e342e', null); [[9, 16], [16, 13], [23, 16]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, 20); c.lineTo(x, y); P(c, null, '#2e7d32', 2); ell(c, x - 2.5, y, 3, 1.8, -0.5); P(c, '#66bb6a', '#2e7d32', 1); ell(c, x + 2.5, y + 1, 3, 1.8, 0.5); P(c, '#66bb6a', '#2e7d32', 1); }); circ(c, 16, 10, 2.2); P(c, '#3f51b5', OL, 1); },
     bedroll(c) { rrect(c, 3, 13, 26, 13, 5); P(c, grad(c, 0, 13, 0, 26, ['#c49a6c', '#8b6340'])); rrect(c, 4, 10, 9, 8, 3); P(c, '#efe6d6'); [[14, 18], [19, 20], [24, 17]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 2, y + 3); P(c, null, '#6b4a2e', 1.2); }); },
+    fenceS(c) { [[7], [18]].forEach(([x]) => { poly(c, [x, 29, x, 11, x + 3, 7, x + 6, 11, x + 6, 29]); P(c, '#b07a45'); }); [14, 22].forEach(y => { rrect(c, 4, y, 24, 4, 1.5); P(c, '#8a5a2e'); }); },
+    fenceL(c) { [1, 7.5, 14, 20.5, 27].forEach(x => { poly(c, [x, 29, x, 11, x + 2, 8, x + 4, 11, x + 4, 29]); P(c, '#b07a45'); }); [14, 22].forEach(y => { rrect(c, 0, y, 32, 3.5, 1.5); P(c, '#8a5a2e'); }); },
+    fpost(c) { rrect(c, 4, 17, 8, 4, 1.5); P(c, '#8a5a2e'); rrect(c, 20, 17, 8, 4, 1.5); P(c, '#8a5a2e'); poly(c, [12, 30, 12, 8, 16, 3, 20, 8, 20, 30]); P(c, grad(c, 12, 0, 20, 0, ['#c08a52', '#8a5a2e'])); rrect(c, 12, 13, 8, 2.5, 1); P(c, '#e3c15a'); },
+    fishrod(c) { c.beginPath(); c.moveTo(4, 29); c.quadraticCurveTo(14, 12, 28, 3); P(c, null, '#7a4f28', 2.6); c.beginPath(); c.moveTo(28, 3); c.lineTo(26, 22); P(c, null, '#dfe6ea', 1); circ(c, 26, 22, 3); P(c, '#e53935', OL, 1); c.beginPath(); c.moveTo(26, 25); c.lineTo(26, 28); c.arc(24, 28, 2, 0, Math.PI); P(c, null, '#9aa0a6', 1.3); },
+    still(c) { [[7, 27], [16, 29], [25, 27]].forEach(([x, y]) => { circ(c, x, y, 3.5); P(c, '#9e9e9e'); }); rrect(c, 7, 13, 16, 13, 4); P(c, '#5d6670'); poly(c, [4, 13, 26, 13, 15, 4]); P(c, '#b0bcc4'); c.beginPath(); c.moveTo(22, 10); c.lineTo(28, 17); P(c, null, '#8a8f96', 2); poly(c, [28, 19, 30, 23, 26, 23]); P(c, '#4fb3e8'); },
     campLvl(c) { poly(c, [16, 3, 28, 13, 28, 29, 4, 29, 4, 13]); P(c, grad(c, 0, 3, 0, 29, ['#ffd166', '#e09f3e'])); rrect(c, 12, 18, 8, 11, 1.5); P(c, '#6b4220'); }
   });
 
@@ -7793,8 +7830,38 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   const inCampR = (o, sh) => sh && dist(o.x, o.y, sh.x, sh.y) < CAMP_R;
   const nearBench = () => objects.some(o => o.type === 'workbench' && dist(o.x, o.y, S.player.x, S.player.y) < WB_REACH);
   const countT = t => objects.filter(o => o.type === t).length;
-  const fencePosts = o => { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0); return FENCE_POSTS.map(d => ({ x: o.x + c * d, y: o.y + s * d })); };
-  const fenceEnds = o => { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0); return [{ x: o.x - c * FENCE_HALF, y: o.y - s * FENCE_HALF, sg: -1 }, { x: o.x + c * FENCE_HALF, y: o.y + s * FENCE_HALF, sg: 1 }]; };
+  void FENCE_POSTS;
+  const fencePosts = o => {                                                // unsichtbare Kollisions-Pfosten, höchstens 12 px Abstand
+    const h = fHalf(o); if (!h) return [{ x: o.x, y: o.y }];
+    const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), sp = Math.max(0, h - 6), n = Math.max(1, Math.ceil(2 * sp / 12)), L = [];
+    for (let i = 0; i <= n; i++) { const d = -sp + 2 * sp * i / n; L.push({ x: o.x + c * d, y: o.y + s * d }); }
+    return L;
+  };
+  const fenceEnds = o => {
+    const h = fHalf(o); if (!h) return [{ x: o.x, y: o.y, sg: 0, post: true }];
+    const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0); return [{ x: o.x - c * h, y: o.y - s * h, sg: -1 }, { x: o.x + c * h, y: o.y + s * h, sg: 1 }];
+  };
+  /** Freie Andockpunkte in der Nähe: offene Zaun-Enden und Pfosten (ein Pfosten verbindet bis zu 4 Teile in jedem Winkel) */
+  function fenceNodes(x, y, R) {
+    const all = objects.filter(f => isFenceType(f.type) && Math.abs(f.x - x) < R + 90 && Math.abs(f.y - y) < R + 90), out = [];
+    for (const f of all) {
+      if (Math.abs(f.x - x) > R + 40 || Math.abs(f.y - y) > R + 40) continue;
+      for (const e of fenceEnds(f)) {
+        let n = 0; for (const g of all) if (g !== f) for (const e2 of fenceEnds(g)) if (Math.abs(e2.x - e.x) < 7 && Math.abs(e2.y - e.y) < 7 && dist(e2.x, e2.y, e.x, e.y) < 7) n++;
+        if (e.post ? n < 4 : n === 0) out.push({ x: e.x, y: e.y, f, sg: e.sg, post: !!e.post });
+      }
+    }
+    return out;
+  }
+  const fenceCount = () => objects.filter(o => isFenceType(o.type)).length;
+  /* 2.6.0 Werkbank: günstigere Rezepte, wenn man an der Werkbank steht */
+  const BENCH_DISC = { fence: { wood: 1 }, gate: { wood: 2, fiber: 1 }, storage: { wood: 4 }, rack: { wood: 3, fiber: 1 }, raincatch: { wood: 3, fiber: 2 }, gardenbed: { wood: 1, stone: 2 },
+    spear: { wood: 2, stone: 1 }, club: { wood: 2, stone: 2, fiber: 1 }, shield: { wood: 3, fiber: 1 }, rope: { fiber: 2 }, snare: { wood: 1, fiber: 1 } };
+  const MAIN_COST = { spear: { wood: 3, stone: 1 }, club: { wood: 2, stone: 4, fiber: 2 }, shield: { wood: 4, fiber: 2 }, rope: { fiber: 3 }, snare: { wood: 1, fiber: 2 } };
+  const DISC_NAME = { fence: ['Holzzaun', 'fence'], gate: ['Zauntor', 'gate'], storage: ['Vorratskiste', 'storage'], rack: ['Trockengestell', 'rack'], raincatch: ['Regensammler', 'raincatch'], gardenbed: ['Beet', 'gardenbed'],
+    spear: ['Speer', 'spear'], club: ['Steinkeule', 'club'], shield: ['Holzschild', 'shieldw'], rope: ['Seil', 'rope'], snare: ['Schlinge', 'snare'] };
+  const NEED_BENCH = ['gate', 'storage', 'raincatch', 'fenceL', 'rod', 'still'];
+  const fmtCost = c => Object.entries(c).map(([k, n]) => n + ' ' + INV_DEF[k].n).join(' + ');
   const zoneOf = o => (o.z !== undefined ? o.z : (o.z = zoneAt(o.x, o.y)));
   const moistPct = m => Math.round(55 + clamp(m, 0, 1) * 45);
 
@@ -7888,6 +7955,13 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   const LVL_NAME = l => l >= 8 ? 'Festes Lager' : l >= 6 ? 'Gut ausgebautes Lager' : l >= 4 ? 'Einfaches Lager' : l >= 1 ? 'Notlager' : 'Kein Lager';
   /** Kasten im Bau-Menü (Reiter „Lager-Ausbau“) */
   window.buildTabNote = function (tab) {
+    if (BUILD_TABS[tab] && BUILD_TABS[tab].bench) {
+      const b = nearBench(), has = countT('workbench') > 0;
+      const chips = Object.entries(BENCH_DISC).map(([id, c]) => `<span class="campchip ${b ? 'ok' : ''}" title="statt ${fmtCost(COSTS[id] || MAIN_COST[id])}"><img src="${iconURL(DISC_NAME[id][1])}">${DISC_NAME[id][0]}: ${fmtCost(c)}</span>`).join('');
+      return `<div class="campbox"><div class="camptop">${ico('workbench')}<div><b>${b ? '⚒ Du stehst an der Werkbank' : has ? 'Geh zu deiner Werkbank' : 'Noch keine Werkbank'}</b>
+        <small>${b ? 'Hier entstehen neue Dinge, und diese Rezepte brauchen <b>weniger Material</b>:' : has ? 'Neue Rezepte gibt es nur an der Werkbank – und dort sind diese Dinge <b>günstiger</b>:' : 'Bau zuerst eine Werkbank (Reiter „Lager-Ausbau“, braucht die Steinaxt). Dort werden diese Dinge <b>günstiger</b>:'}</small></div></div>
+        <div class="campchips">${chips}</div></div>`;
+    }
     if (BUILD_TABS[tab] && BUILD_TABS[tab].camp) {
       const c = campStatus();
       const chips = c.feats.map(f => `<span class="campchip ${f.ok ? 'ok' : ''}" title="${f.b}"><img src="${iconURL(f.ic)}">${f.ok ? '✓' : '○'} ${f.n}</span>`).join('');
@@ -7902,8 +7976,14 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   /* ---------- Bau-Optionen ---------- */
   BUILD_TABS.push({ name: 'Lager-Ausbau', icon: 'fence', camp: true });
   const CAMP_TAB = BUILD_TABS.length - 1;
+  BUILD_TABS.push({ name: 'Werkbank', icon: 'workbench', bench: true });
+  const BENCH_TAB = BUILD_TABS.length - 1;
   Object.assign(PLACEABLE, {
-    fence: { type: 'fence', fp: 14, dist: 44, name: 'Holzzaun', icon: 'fence', ghost: (x, y) => ({ type: 'fence', x, y, a: PLACE.ang || 0, r: 0 }) },
+    fence: { type: 'fence', fp: 14, dist: 44, name: 'Holzzaun', icon: 'fence', ghost: (x, y) => ({ type: 'fence', x, y, a: PLACE.ang || 0, len: PLACE.len || 0, r: 0 }) },
+    fenceS: { type: 'fenceS', fp: 10, dist: 36, name: 'Kurzes Zaunstück', icon: 'fenceS', ghost: (x, y) => ({ type: 'fenceS', x, y, a: PLACE.ang || 0, len: PLACE.len || 0, r: 0 }) },
+    fenceL: { type: 'fenceL', fp: 14, dist: 60, name: 'Langes Zaunstück', icon: 'fenceL', ghost: (x, y) => ({ type: 'fenceL', x, y, a: PLACE.ang || 0, len: PLACE.len || 0, r: 0 }) },
+    fpost: { type: 'fpost', fp: 8, dist: 34, name: 'Zaunpfosten', icon: 'fpost', ghost: (x, y) => ({ type: 'fpost', x, y, a: 0, r: 0 }) },
+    still: { type: 'still', fp: 14, dist: 40, name: 'Meerwasser-Destille', icon: 'still', ghost: (x, y) => ({ type: 'still', x, y, water: 2, r: 0 }) },
     gate: { type: 'gate', fp: 14, dist: 44, name: 'Zauntor', icon: 'gate', ghost: (x, y) => ({ type: 'gate', x, y, a: PLACE.ang || 0, r: 0 }) },
     workbench: { type: 'workbench', fp: 18, dist: 46, name: 'Werkbank', icon: 'workbench', ghost: (x, y) => ({ type: 'workbench', x, y, r: 0 }) },
     storage: { type: 'storage', fp: 14, dist: 40, name: 'Vorratskiste', icon: 'storage', ghost: (x, y) => ({ type: 'storage', x, y, r: 0 }) },
@@ -7913,14 +7993,20 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   });
   const COSTS = {                                                           // Rohstoffe je Bauwerk (Bedingungen extra)
     fence: { wood: 2 }, gate: { wood: 3, fiber: 2 }, workbench: { wood: 6, stone: 3 }, storage: { wood: 6 },
-    rack: { wood: 4, fiber: 2 }, raincatch: { wood: 4, fiber: 3 }, gardenbed: { wood: 2, stone: 3 }, bedroll: { hide: 1, fiber: 3 }
+    rack: { wood: 4, fiber: 2 }, raincatch: { wood: 4, fiber: 3 }, gardenbed: { wood: 2, stone: 3 }, bedroll: { hide: 1, fiber: 3 },
+    fenceS: { wood: 1 }, fenceL: { wood: 3 }, fpost: { wood: 1 }, rod: { wood: 2, fiber: 2 }, still: { wood: 2, stone: 3, fiber: 1 }
   };
+  const costOf = id => (BENCH_DISC[id] && COSTS[id] && nearBench() ? BENCH_DISC[id] : COSTS[id]);
   const _buildCost = buildCost;
   buildCost = function (id) {
-    if (!COSTS[id]) return _buildCost.apply(this, arguments);
+    if (!COSTS[id]) {
+      const L0 = _buildCost.apply(this, arguments);
+      if (BENCH_DISC[id] && nearBench()) for (const c of L0) { const k = Object.keys(BENCH_DISC[id]).find(q => INV_DEF[q] && INV_DEF[q].n === c.lbl); if (k && !c.cond) c.n = BENCH_DISC[id][k]; }
+      return L0;
+    }
     const inv = S.inv, C = (ok, ic, lbl) => ({ cond: true, ok: !!ok, ic, lbl });
-    const L = Object.entries(COSTS[id]).map(([k, n]) => ({ ic: INV_DEF[k].ic, n, have: inv[k] || 0, lbl: INV_DEF[k].n }));
-    if (id === 'gate' || id === 'storage' || id === 'raincatch') L.push(C(nearBench(), 'workbench', 'an der Werkbank'));
+    const L = Object.entries(costOf(id)).map(([k, n]) => ({ ic: INV_DEF[k].ic, n, have: inv[k] || 0, lbl: INV_DEF[k].n }));
+    if (NEED_BENCH.includes(id)) L.push(C(nearBench(), 'workbench', 'an der Werkbank'));
     if (id === 'workbench') L.push(C(inv.axe, 'axe', 'Steinaxt'));
     if (id === 'bedroll') L.push(C(!!shelterObj(), 'shelter', 'Unterschlupf'));
     return L;
@@ -7931,42 +8017,74 @@ body.calm #toasts .toast{transition:none;animation:none!important}
     const r = _buildOptions.apply(this, arguments), sh = shelterObj(), inv = S.inv;
     const bench = nearBench(), limit = (t, n) => countT(t) >= n;
     const benchTxt = bench ? '' : ' <span class="neg">(Stell dich an deine Werkbank)</span>';
+    const fenceKitTxt = '<br><small><b>Zaun-Baukasten:</b> Jedes Teil dockt an <b>freien Enden und Pfosten</b> an (grüne Punkte). Passt ein Stück fast in eine Lücke, streckt oder staucht es sich und <b>schließt sie</b>. Drehen: ' + (isTouch ? 'Knopf ⟳' : '<span class="key">T</span> oder Mausrad') + '. Abbauen: davor stellen und ' + kt('{E}') + '.</small>';
     const list = [
       { sec: 'Lager-Ausbau' },
-      { id: 'fence', icon: 'fence', name: 'Holzzaun', ok: okCost('fence') && !limit('fence', 80),
-        info: 'Ein Stück Palisade aus angespitzten Pfählen. <b>Wölfe kommen nicht hindurch.</b> Schließe einen Ring um dein Lager – Felsen, Bäume, Strand und Wasser zählen als natürliche Grenze. Ist der Ring dicht, greifen Wölfe dich im Lager nicht an und plündern nachts weder Trockengestell noch Beet (Kaninchen bleiben auch draußen).<br><small>Zaunstücke rasten an den Enden ein. Drehen: ' + (isTouch ? 'Knopf ⟳' : '<span class="key">T</span> oder Mausrad') + '. Zaunstück abbauen: davor stellen und ' + kt('{E}') + '.</small>' },
+      { id: 'fence', icon: 'fence', name: 'Holzzaun', ok: okCost('fence') && fenceCount() < 160,
+        info: 'Ein Stück Palisade aus angespitzten Pfählen. <b>Wölfe kommen nicht hindurch.</b> Schließe einen Ring um dein Lager – Felsen, Bäume, Strand und Wasser zählen als natürliche Grenze. Ist der Ring dicht, greifen Wölfe dich im Lager nicht an und plündern nachts weder Trockengestell noch Beet (Kaninchen bleiben auch draußen).' + fenceKitTxt },
+      { id: 'fenceS', icon: 'fenceS', name: 'Kurzes Zaunstück', ok: okCost('fenceS') && fenceCount() < 160,
+        info: 'Halb so lang wie ein Holzzaun: zum <b>Schließen kleiner Lücken</b> und für enge Kurven, z. B. zwischen Zaun und Felsen.' + fenceKitTxt },
+      { id: 'fenceL', icon: 'fenceL', name: 'Langes Zaunstück', ok: okCost('fenceL') && fenceCount() < 160,
+        info: 'Doppelt so lang wie ein Holzzaun – für lange, gerade Strecken. Nur an der Werkbank vorzubereiten (die langen Stangen werden dort verbunden).' + fenceKitTxt + benchTxt },
+      { id: 'fpost', icon: 'fpost', name: 'Zaunpfosten', ok: okCost('fpost') && fenceCount() < 160,
+        info: 'Ein dicker Eckpfosten: Hier docken <b>bis zu 4 Zaunteile in jedem Winkel</b> an. So baust du Ecken, Abzweigungen und ganz eigene Zaun-Formen.' + fenceKitTxt },
       { id: 'gate', icon: 'gate', name: 'Zauntor', ok: okCost('gate') && !limit('gate', 6),
         info: 'Ein Tor im Zaun: <b>Du</b> gehst hindurch, Wölfe nicht. So kommst du in dein geschlossenes Lager.' + benchTxt },
       { id: 'workbench', icon: 'workbench', name: 'Werkbank', ok: okCost('workbench') && !limit('workbench', 1),
-        info: (countT('workbench') ? '<span class="pos">Du hast schon eine Werkbank.</span> ' : '') + 'Eine feste Arbeitsfläche. An der Werkbank kannst du <b>Zauntor, Vorratskiste und Regensammler</b> bauen.' + need(inv.axe, 'Steinaxt nötig') },
-      { id: 'storage', icon: 'storage', name: 'Vorratskiste', ok: okCost('storage') && !limit('storage', 2),
+        info: (countT('workbench') ? '<span class="pos">Du hast schon eine Werkbank.</span> ' : '') + 'Eine feste Arbeitsfläche. An der Werkbank kannst du <b>Zauntor, Vorratskiste, Regensammler, langes Zaunstück, Angelrute und Meerwasser-Destille</b> bauen – und viele Dinge brauchen dort <b>weniger Material</b> (Reiter „Werkbank“).' + need(inv.axe, 'Steinaxt nötig') },
+      { id: 'storage', bench: 1, icon: 'storage', name: 'Vorratskiste', ok: okCost('storage') && !limit('storage', 2),
         info: 'Lagere Rohstoffe und Nahrung ein (' + kt('{E}') + ' an der Kiste). <b>Rohes Fleisch in der Kiste wittern die Wölfe nicht</b> – mit Fleisch im Rucksack wirst du dagegen zum Nahrungskonkurrenten. Macht außerdem die Schnellleiste frei.' + benchTxt },
       { id: 'rack', icon: 'rack', name: 'Trockengestell', ok: okCost('rack') && !limit('rack', 2),
         info: 'Häng rohes Wildfleisch auf: Sonne, Wind und trockene Luft entziehen ihm Wasser → <b>Dörrfleisch</b> (+22 Energie, verdirbt nicht, lockt keine Wölfe). Rauch eines nahen Feuers beschleunigt das Trocknen, Regen stoppt es. <span class="neg">Rohes Fleisch im Rucksack verdirbt über Nacht zur Hälfte.</span>' },
-      { id: 'raincatch', icon: 'raincatch', name: 'Regensammler', ok: okCost('raincatch') && !limit('raincatch', 2),
+      { id: 'raincatch', bench: 1, icon: 'raincatch', name: 'Regensammler', ok: okCost('raincatch') && !limit('raincatch', 2),
         info: 'Ein Blättertrichter über einem Holzfass fängt Regen auf (bis ' + RAIN_MAX + ' Schlucke, nachts etwas Tau). Trinkwasser direkt im Lager, füllt auch die Feldflasche und gießt das Beet.' + benchTxt },
       { id: 'gardenbed', icon: 'gardenbed', name: 'Beet', ok: okCost('gardenbed') && !limit('gardenbed', 3),
         info: 'Ein Beet mit Steinrand und Mulch (Laubschicht). Säe einen Heidelbeer-Samen und <b>gieße</b> es: Mulch bremst die Verdunstung, so bleibt der Boden feucht genug (ab ' + BLUEBERRY_HUM + ' %) – auch weit weg vom Teich. Jede Ernte gibt manchmal einen neuen Samen.' },
       { id: 'bedroll', icon: 'bedroll', name: 'Fellbett', ok: okCost('bedroll') && !!sh && !sh.bed,
-        info: (sh && sh.bed ? '<span class="pos">Dein Unterschlupf hat schon ein Fellbett.</span> ' : '') + 'Fell und Fasern als Unterlage in deinem Unterschlupf: Die Luftpolster im Fell isolieren gegen den kalten Boden. Nachts <b>+3 °C</b> und beim Schlafen <b>+15 Gesundheit</b>. Geht verloren, wenn ein Sturm die Hütte zerstört.' }
+        info: (sh && sh.bed ? '<span class="pos">Dein Unterschlupf hat schon ein Fellbett.</span> ' : '') + 'Fell und Fasern als Unterlage in deinem Unterschlupf: Die Luftpolster im Fell isolieren gegen den kalten Boden. Nachts <b>+3 °C</b> und beim Schlafen <b>+15 Gesundheit</b>. Geht verloren, wenn ein Sturm die Hütte zerstört.' },
+      { id: 'rod', bench: 1, icon: 'fishrod', name: 'Angelrute', ok: okCost('rod') && !(inv.rod > 0),
+        info: (inv.rod > 0 ? '<span class="pos">Hast du schon.</span> ' : '') + 'Biegsamer Stock, Schnur aus Fasern, Haken aus Holz. Stell dich <b>ans Ufer</b> (Teich oder Meer) und wähle die Angel in der Schnellleiste. Wie oft ein Fisch anbeißt, hängt im Teich vom <b>gelösten Sauerstoff</b> ab: Ist das Wasser warm und sauerstoffarm, sind die Fische träge.' + benchTxt },
+      { id: 'still', bench: 1, icon: 'still', name: 'Meerwasser-Destille', ok: okCost('still') && !limit('still', 2),
+        info: 'Ein Topf mit Meerwasser auf heißen Steinen, darüber ein kühler Deckel. Beim <b>Verdunsten bleibt das Salz zurück</b>: Nur Wasserdampf steigt auf, kondensiert am Deckel und tropft als Süßwasser in den Becher. Muss <b>am Strand</b> stehen. Mit einem <b>Feuer daneben</b> geht es schnell, mit Sonne allein langsam.' + benchTxt }
     ];
-    for (const o of list) if (o.id) o.tab = CAMP_TAB;
+    for (const o of list) if (o.id) o.tab = o.bench ? BENCH_TAB : CAMP_TAB;
     r.opts.push(...list);
+    // Werkbank-Rabatt auch für Werkzeuge & Ausrüstung aus dem Hauptmenü
+    const snares = countT('snare'), extra = { spear: !inv.spear, club: !inv.club, shield: !inv.shield, snare: snares < 3, rope: true };
+    for (const o of r.opts) {
+      if (!o.id || !BENCH_DISC[o.id]) continue;
+      const base = COSTS[o.id] || MAIN_COST[o.id];
+      if (bench) {
+        if (MAIN_COST[o.id]) o.ok = !!extra[o.id] && buildCost(o.id).every(costOk);
+        o.info += `<br><span class="pos">⚒ Werkbank-Rabatt: ${fmtCost(BENCH_DISC[o.id])} statt ${fmtCost(base)}.</span>`;
+      } else o.info += `<br><small>⚒ An der Werkbank günstiger: ${fmtCost(BENCH_DISC[o.id])} statt ${fmtCost(base)}.</small>`;
+    }
     return r;
     function need(ok, t) { return ok ? '' : ` <span class="neg">(${t})</span>`; }
   };
   /** Bauen */
   const _doBuild = doBuild;
   doBuild = function (id, opts, at) {
-    if (!CAMP_IDS.includes(id)) return _doBuild.apply(this, arguments);
+    if (!CAMP_IDS.includes(id)) {
+      const disc = MAIN_COST[id] && nearBench(), before = disc ? Object.assign({}, S.inv) : null;
+      const r0 = _doBuild.apply(this, arguments);
+      if (disc && Object.keys(MAIN_COST[id]).some(k => (S.inv[k] || 0) < (before[k] || 0))) {   // wirklich hergestellt → Rabatt zurückgeben
+        for (const [k, n] of Object.entries(MAIN_COST[id])) S.inv[k] = (S.inv[k] || 0) + n - (BENCH_DISC[id][k] || 0);
+        floatText(S.player.x, S.player.y - 52, '⚒ Werkbank-Rabatt', '#7ff0c4');
+      }
+      return r0;
+    }
     const o = opts.find(x => x.id === id); if (!o || !o.ok) return;
     if (PLACEABLE[id] && !at) { placeStart(id); return; }
     if (at && PLACEABLE[id] && !placeCheck(id, at.x, at.y).ok) return;
-    const inv = S.inv, pay = () => { for (const [k, n] of Object.entries(COSTS[id])) inv[k] = (inv[k] || 0) - n; };
+    const inv = S.inv, cost = costOf(id), pay = () => { for (const [k, n] of Object.entries(cost)) inv[k] = (inv[k] || 0) - n; };
     let obj = null;
     pay();
     switch (id) {
-      case 'fence': obj = { type: 'fence', x: at.x, y: at.y, a: PLACE.ang || 0, r: 0 }; break;
+      case 'fence': case 'fenceS': case 'fenceL': obj = { type: id, x: at.x, y: at.y, a: PLACE.ang || 0, r: 0 }; if (PLACE.len) obj.len = Math.round(PLACE.len * 10) / 10; break;
+      case 'fpost': obj = { type: 'fpost', x: at.x, y: at.y, a: 0, r: 0 }; break;
+      case 'still': obj = { type: 'still', x: at.x, y: at.y, water: 0, r: 10 }; break;
+      case 'rod': fixState(); inv.rod = 1; break;
       case 'gate': obj = { type: 'gate', x: at.x, y: at.y, a: PLACE.ang || 0, r: 0 }; break;
       case 'workbench': obj = { type: 'workbench', x: at.x, y: at.y, r: 14 }; break;
       case 'storage': obj = { type: 'storage', x: at.x, y: at.y, items: {}, r: 11 }; break;
@@ -7981,43 +8099,68 @@ body.calm #toasts .toast{transition:none;animation:none!important}
     const msg = {
       fence: 'Zaunstück gesetzt.', gate: 'Zauntor gebaut – du gehst hindurch, Wölfe nicht.', workbench: 'Werkbank gebaut! Hier entstehen Zauntor, Vorratskiste und Regensammler.',
       storage: `Vorratskiste gebaut. Öffnen mit ${kt('{E}')}.`, rack: `Trockengestell gebaut. Häng rohes Fleisch auf (${kt('{E}')}).`, raincatch: 'Regensammler aufgestellt – bei Regen füllt er sich.',
-      gardenbed: `Beet angelegt. Säe einen Samen und gieße es (${kt('{E}')}).`, bedroll: 'Fellbett in deinem Unterschlupf ausgelegt: Nachts wärmer, besserer Schlaf.'
+      gardenbed: `Beet angelegt. Säe einen Samen und gieße es (${kt('{E}')}).`, bedroll: 'Fellbett in deinem Unterschlupf ausgelegt: Nachts wärmer, besserer Schlaf.',
+      fenceS: 'Kurzes Zaunstück gesetzt.', fenceL: 'Langes Zaunstück gesetzt.', fpost: 'Zaunpfosten gesetzt – hier docken bis zu 4 Zaunteile an.',
+      still: `Meerwasser-Destille gebaut. Ein Feuer daneben beschleunigt sie, trinken mit ${kt('{E}')}.`, rod: 'Angelrute gebaut! Stell dich ans Ufer und wähle sie in der Schnellleiste.'
     }[id];
-    if (id !== 'fence' || !S.seen.fenceMsg) toast(msg, PLACEABLE[id] ? PLACEABLE[id].icon : 'bedroll', 'good');
-    if (id === 'fence') { S.seen.fenceMsg = true; hintOnce('fenceHow', 'Schließe den Zaun ganz um dein Lager. Felsen, Bäume, Strand und Wasser zählen als Grenze – Wölfe betreten nur Wald, Lichtung und Moor. Vergiss das <b>Tor</b> nicht, sonst sperrst du dich ein!', 'fence'); }
+    const fz = isFenceType(id) && id !== 'gate';
+    if (!fz || !S.seen.fenceMsg || (id === 'fpost' && !S.seen.fpostMsg)) toast(msg, PLACEABLE[id] ? PLACEABLE[id].icon : id === 'rod' ? 'fishrod' : 'bedroll', 'good');
+    if (id === 'fpost') S.seen.fpostMsg = true;
+    if (fz) { S.seen.fenceMsg = true; hintOnce('fenceHow', 'Schließe den Zaun ganz um dein Lager. Felsen, Bäume, Strand und Wasser zählen als Grenze – Wölfe betreten nur Wald, Lichtung und Moor. Vergiss das <b>Tor</b> nicht, sonst sperrst du dich ein!', 'fence'); }
     if (!obj) { burst(S.player.x, S.player.y - 16, 'star', calm() ? 4 : 10); floatText(S.player.x, S.player.y - 34, '+ ' + o.name, '#ffd166'); sfx('crafted'); }
     checkCampProgress();
-    if (isFenceType(id) && okCost(id)) setTimeout(() => { if (S.running && !S.over && !modalOpen() && !PLACE.on) placeStart(id); }, 60);   // gleich das nächste Stück setzen
+    if (fz && okCost(id)) setTimeout(() => { if (S.running && !S.over && !modalOpen() && !PLACE.on) placeStart(id); }, 60);   // gleich das nächste Stück setzen
   };
 
   /* ---------- Platzieren: Zaun drehen & an Enden einrasten ---------- */
   PLACE.rot = 0; PLACE.ang = 0;
   const _placeStart = placeStart;
-  placeStart = function (id) { const r = _placeStart.apply(this, arguments); if (isFenceType(id)) hintOnce('fenceRot', isTouch ? 'Zaun: Das Stück rastet an vorhandenen Zaunenden ein. Mit <b>⟳</b> drehst du es.' : 'Zaun: Das Stück rastet an vorhandenen Zaunenden ein. Drehen mit <span class="key">T</span> oder dem Mausrad.', 'fence'); return r; };
+  placeStart = function (id) {
+    PLACE.len = 0; PLACE.link = 0; PLACE.anchor = PLACE.far = null;
+    const r = _placeStart.apply(this, arguments);
+    if (isFenceType(id)) hintOnce('fenceKit', isTouch ? 'Zaun-Baukasten: Teile docken an den <b>grünen Punkten</b> an (freie Enden und Pfosten). Mit <b>⟳</b> drehst du das Teil in 15°-Schritten.' : 'Zaun-Baukasten: Teile docken an den <b>grünen Punkten</b> an (freie Enden und Pfosten). Drehen in 15°-Schritten mit <span class="key">T</span> oder dem Mausrad.', 'fence');
+    return r;
+  };
   const _placeUpdate = placeUpdate;
+  const Q15 = Math.PI / 12, q15 = a => Math.round(a / Q15) * Q15;
   placeUpdate = function () {
     _placeUpdate.apply(this, arguments);
     if (!PLACE.on || !isFenceType(PLACE.id)) return;
-    let x = PLACE.gx, y = PLACE.gy, ang, snapped = false;
-    let best = null, bd = 40;
-    for (const f of objects) if (isFenceType(f.type) && Math.abs(f.x - x) < 90 && Math.abs(f.y - y) < 90) for (const e of fenceEnds(f)) {
-      if (objects.some(g => g !== f && isFenceType(g.type) && fenceEnds(g).some(e2 => dist(e2.x, e2.y, e.x, e.y) < 7))) continue;   // Ende schon belegt
-      const d = dist(e.x, e.y, x, y); if (d < bd) { bd = d; best = { e, f }; }
-    }
-    if (best) {
-      const e = best.e, fa = best.f.a || 0, out = e.sg > 0 ? fa : fa + Math.PI;
-      let t = Math.atan2(y - e.y, x - e.x); if (dist(e.x, e.y, x, y) < 8) t = out;
-      let d = Math.atan2(Math.sin(t - out), Math.cos(t - out)); d = clamp(Math.round(d / (Math.PI / 12)) * (Math.PI / 12), -Math.PI / 2, Math.PI / 2);   // in 15°-Schritten, höchstens rechtwinklig
-      ang = out + d; x = e.x + Math.cos(ang) * FENCE_HALF; y = e.y + Math.sin(ang) * FENCE_HALF; snapped = true;
+    const id = PLACE.id, h0 = FENCE_T[id];
+    let x = PLACE.gx, y = PLACE.gy, ang = 0, snapped = false, len = 0, link = 0, anchor = null, far = null;
+    const nodes = fenceNodes(x, y, 60);
+    if (id === 'fpost') {                                                   // Pfosten setzt sich auf ein freies Zaun-Ende
+      let bd = 36; for (const n of nodes) if (!n.post) { const d = dist(n.x, n.y, x, y); if (d < bd) { bd = d; anchor = n; } }
+      if (anchor) { x = anchor.x; y = anchor.y; snapped = true; link = 1; }
     } else {
-      const sh = shelterObj();
-      ang = sh && dist(sh.x, sh.y, x, y) < CAMP_R + 80 && dist(sh.x, sh.y, x, y) > 20 ? Math.atan2(y - sh.y, x - sh.x) + Math.PI / 2 : S.player.dir + Math.PI / 2;
-      ang += PLACE.rot;
+      let bd = 40; for (const n of nodes) { const d = dist(n.x, n.y, x, y); if (d < bd) { bd = d; anchor = n; } }
+      if (anchor) {
+        const e = anchor, out = e.post ? null : (e.sg > 0 ? (e.f.a || 0) : (e.f.a || 0) + Math.PI);
+        let t = dist(e.x, e.y, x, y) < 8 ? (out !== null ? out : S.player.dir) : Math.atan2(y - e.y, x - e.x);
+        let a = q15(t + PLACE.rot);
+        if (out !== null) { const d = clamp(Math.atan2(Math.sin(a - out), Math.cos(a - out)), -5 * Math.PI / 6, 5 * Math.PI / 6); a = out + d; }
+        if (id !== 'gate') {                                                 // Magnet: passt das Stück fast in eine Lücke, schließt es sie genau
+          let ms = 1e9;
+          for (const n of fenceNodes(e.x, e.y, 2 * h0 * 1.35 + 12)) {
+            if (n.f === e.f || dist(n.x, n.y, e.x, e.y) < 7) continue;
+            const D = dist(n.x, n.y, e.x, e.y); if (D < 2 * h0 * 0.7 || D > 2 * h0 * 1.35) continue;
+            const an = Math.atan2(n.y - e.y, n.x - e.x), da = Math.abs(Math.atan2(Math.sin(an - a), Math.cos(an - a)));
+            if (da < 0.45) { const sc = da * 40 + Math.abs(D - 2 * h0) * 0.3; if (sc < ms) { ms = sc; far = n; a = an; len = D / 2; } }
+          }
+        }
+        const hh = len || h0;
+        x = e.x + Math.cos(a) * hh; y = e.y + Math.sin(a) * hh; ang = a; snapped = true; link = far ? 2 : 1;
+      } else {
+        const sh = shelterObj();
+        ang = sh && dist(sh.x, sh.y, x, y) < CAMP_R + 80 && dist(sh.x, sh.y, x, y) > 20 ? Math.atan2(y - sh.y, x - sh.x) + Math.PI / 2 : S.player.dir + Math.PI / 2;
+        ang += PLACE.rot;
+      }
     }
-    PLACE.ang = ang; PLACE.snap = snapped; PLACE.gx = x; PLACE.gy = y;
+    if (len && Math.abs(len - h0) < 0.6) len = 0;
+    Object.assign(PLACE, { ang, len, snap: snapped, link, anchor, far, gx: x, gy: y });
     PLACE.chk = placeCheck(PLACE.id, x, y);
   };
-  function rotateFence(dir) { if (!PLACE.on || !isFenceType(PLACE.id)) return; PLACE.rot += dir * Math.PI / 8; sfx('tick'); placeUpdate(); placeBarRender(true); }
+  function rotateFence(dir) { if (!PLACE.on || !isFenceType(PLACE.id) || PLACE.id === 'fpost') return; PLACE.rot += dir * Math.PI / 12; sfx('tick'); placeUpdate(); placeBarRender(true); }
   window.addEventListener('keydown', e => {
     if (!PLACE.on || modalOpen() || !isFenceType(PLACE.id)) return;
     if (e.code === 'KeyT') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) rotateFence(e.shiftKey ? -1 : 1); }
@@ -8030,13 +8173,31 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   placeBarRender = function () {
     const r = _placeBarRender.apply(this, arguments);
     const b = $('placeBar');
-    if (b && PLACE.on && isFenceType(PLACE.id) && !b.querySelector('.prot')) {
+    if (b && PLACE.on && isFenceType(PLACE.id) && PLACE.id !== 'fpost' && !b.querySelector('.prot')) {
       const btn = document.createElement('button'); btn.className = 'pbtn prot'; btn.title = 'Drehen (T / Mausrad)'; btn.textContent = '⟳';
       btn.addEventListener('click', ev => { ev.stopPropagation(); rotateFence(1); });
       const m = b.querySelector('.pm'); if (m) b.insertBefore(btn, m); else b.appendChild(btn);
     }
     return r;
   };
+  /* Überlappen sich zwei Zaunteile (nicht bloß Ende an Ende)? */
+  function fenceOverlap(A, B) {
+    const hA = fHalf(A), hB = fHalf(B), cb = Math.cos(B.a || 0), sb = Math.sin(B.a || 0);
+    const bx0 = B.x - cb * hB, by0 = B.y - sb * hB, bx1 = B.x + cb * hB, by1 = B.y + sb * hB;
+    const ca = Math.cos(A.a || 0), sa = Math.sin(A.a || 0), thr = hA ? Math.min(5, 0.4 * hA) : 5;
+    const probes = hA ? [-0.5, 0, 0.5].map(t => ({ x: A.x + ca * hA * t, y: A.y + sa * hA * t })) : [{ x: A.x, y: A.y }];
+    for (const p of probes) {
+      const d = hB ? segD(p.x, p.y, bx0, by0, bx1, by1) : dist(p.x, p.y, B.x, B.y);
+      if (d >= thr) continue;
+      if (!hA && hB && (dist(p.x, p.y, bx0, by0) < 7 || dist(p.x, p.y, bx1, by1) < 7)) continue;   // Pfosten auf einem Zaun-Ende = andocken
+      return true;
+    }
+    return false;
+  }
+  function seaNear(x, y) {
+    for (const r of [20, 45, 70, 95]) for (let k = 0; k < 8; k++) { const z = zoneAt(x + Math.cos(k * Math.PI / 4) * r, y + Math.sin(k * Math.PI / 4) * r); if (z === Z.SHALLOW || z === Z.OCEAN) return true; }
+    return false;
+  }
   /* Ort prüfen: Zaun-Pfosten dürfen nicht in Felsen/Wasser/Objekte, andere Bauwerke nicht in den Zaun */
   const _placeCheck = placeCheck;
   placeCheck = function (id, x, y) {
@@ -8044,18 +8205,25 @@ body.calm #toasts .toast{transition:none;animation:none!important}
     if (!res.ok) return res;
     const no = why => Object.assign(res, { ok: false, why, info: '' }), P = PLACEABLE[id];
     if (isFenceType(id)) {
-      const me = { x, y, a: PLACE.ang || 0 }, posts = fencePosts(me);
+      const me = { type: id, x, y, a: PLACE.ang || 0, len: PLACE.len || 0 }, posts = fencePosts(me);
       for (const q of posts) if (isSolid(q.x, q.y)) return no('Pfosten im Fels oder Wasser.');
-      for (const f of objects) if (isFenceType(f.type) && dist(f.x, f.y, x, y) < 22) return no('Hier steht schon ein Zaun.');
+      for (const f of objects) if (isFenceType(f.type) && Math.abs(f.x - x) < 90 && Math.abs(f.y - y) < 90 && (fenceOverlap(me, f) || fenceOverlap(f, me))) return no('Hier steht schon ein Zaun.');
       const p = S.player; for (const q of posts) if (dist(q.x, q.y, p.x, p.y) < FENCE_PR + PLAYER_PAD + 2) return no('Du stehst im Weg.');
       for (const o of objects) if (CAMP_IDS.includes(o.type) && !isFenceType(o.type) && dist(o.x, o.y, x, y) < (PLACEABLE[o.type] ? PLACEABLE[o.type].fp : 14) + 8) return no(`Zu dicht an: ${objName(o)}.`);
       const sh = shelterObj(); if (sh && dist(sh.x, sh.y, x, y) < 40) return no('Zu dicht an der Hütte.');
       const R = campRegion();
-      res.info = sh && dist(sh.x, sh.y, x, y) < CAMP_R + 60 ? (R && R.closed ? 'Lager ist geschlossen ✓' : 'Lager noch offen – rote Spur = Lücke') : (PLACE.snap ? 'rastet ein' : 'Zaun');
+      const dock = PLACE.link === 2 ? 'schließt die Lücke' : PLACE.snap ? 'dockt an' : '';
+      res.info = sh && dist(sh.x, sh.y, x, y) < CAMP_R + 60 ? (dock ? dock + ' · ' : '') + (R && R.closed ? 'Lager ist geschlossen ✓' : 'Lager noch offen – rote Spur = Lücke') : (dock || 'frei gesetzt');
       res.col = R && R.closed ? '#5fe08f' : '#ffd166';
       return res;
     }
     for (const f of objects) if (isFenceType(f.type)) for (const q of fencePosts(f)) if (dist(q.x, q.y, x, y) < FENCE_PR + P.fp) return no('Zu dicht am Zaun.');
+    if (id === 'still') {
+      if (!seaNear(x, y)) return no('Nur am Strand, nah am Meer.');
+      for (const o of objects) if (CAMP_IDS.includes(o.type) && !isFenceType(o.type) && dist(o.x, o.y, x, y) < (PLACEABLE[o.type] ? PLACEABLE[o.type].fp : 14) + P.fp) return no(`Zu dicht an: ${objName(o)}.`);
+      res.info = nearFire(x, y, 110) ? 'Am Meer, Feuer daneben ✓' : 'Am Meer ✓ – Feuer daneben macht es schneller'; res.col = '#5fe08f';
+      return res;
+    }
     if (CAMP_IDS.includes(id)) {
       for (const o of objects) if (CAMP_IDS.includes(o.type) && !isFenceType(o.type) && dist(o.x, o.y, x, y) < (PLACEABLE[o.type] ? PLACEABLE[o.type].fp : 14) + P.fp) return no(`Zu dicht an: ${objName(o)}.`);
       const sh = shelterObj();
@@ -8073,6 +8241,15 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   drawPlacement = function () {
     try {
       if (PLACE.on && isFenceType(PLACE.id)) {
+        ctx.save();
+        const pu = 0.5 + 0.5 * Math.sin(gT * 5);
+        for (const n of fenceNodes(PLACE.gx, PLACE.gy, 220)) {
+          const hot = (PLACE.anchor && dist(n.x, n.y, PLACE.anchor.x, PLACE.anchor.y) < 2) || (PLACE.far && dist(n.x, n.y, PLACE.far.x, PLACE.far.y) < 2);
+          ctx.beginPath(); ctx.arc(n.x, n.y - 2, hot ? 7 + pu * 3 : n.post ? 5.5 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = hot ? 'rgba(127,240,196,.55)' : 'rgba(95,224,170,.75)'; ctx.fill();
+          ctx.strokeStyle = hot ? '#eafff6' : 'rgba(10,40,30,.85)'; ctx.lineWidth = hot ? 2.2 : 1.4; ctx.stroke();
+        }
+        ctx.restore();
         const R = campRegion();
         if (R && !R.closed && R.path && R.path.length > 1) {
           ctx.save(); ctx.setLineDash([4, 7]); ctx.lineDashOffset = -gT * 20; ctx.strokeStyle = 'rgba(255,96,112,.75)'; ctx.lineWidth = 3;
@@ -8105,6 +8282,10 @@ body.calm #toasts .toast{transition:none;animation:none!important}
         if (ev.rain && !smoke) k = -0.4;                                    // Regen macht es wieder feucht
         o.dry = clamp(o.dry + dt * k / 140, 0, 1);
         if (o.dry >= 1) { o.done += o.meat; o.meat = 0; o.dry = 0; if (dist(o.x, o.y, S.player.x, S.player.y) < 500) toast('Das Fleisch auf dem Trockengestell ist zu <b>Dörrfleisch</b> getrocknet!', 'jerky', 'good'); }
+      } else if (o.type === 'still') {
+        const k = nearFire(o.x, o.y, 110) ? 0.03 : (!ev.rain && envZone(zoneOf(o)).light > 0.5 ? 0.007 : 0);
+        if (k) o.water = Math.min(STILL_MAX, (o.water || 0) + dt * k);
+        if (k > 0.01 && Math.random() < 0.06 && !calm()) fx.parts.push({ x: o.x + rand(-5, 5), y: o.y - 30, vx: rand(-4, 4), vy: rand(-16, -8), life: 1.1, max: 1, type: 'dust', r: 2.5, col: '#e8f4ff' });
       } else if (o.type === 'raincatch') {
         if (ev.rain && zoneOf(o) !== Z.CAVE) o.water = Math.min(RAIN_MAX, (o.water || 0) + dt * ev.rain * 0.06);
         else if (ev.drought || ev.heat) o.water = Math.max(0, (o.water || 0) - dt * 0.006);   // Verdunstung
@@ -8122,9 +8303,16 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   bioInteraction = function (o) {
     const inv = S.inv;
     switch (o.type) {
-      case 'fence': return { label: 'Zaunstück abbauen (+1 Holz)', icon: 'fence', ok: true, act: () => removeObj(o, 'wood', 1) };
+      case 'fence': case 'fenceS': return { label: `${objName(o)} abbauen (+1 Holz)`, icon: PLACEABLE[o.type].icon, ok: true, act: () => removeObj(o, 'wood', 1) };
+      case 'fenceL': return { label: 'Langes Zaunstück abbauen (+2 Holz)', icon: 'fenceL', ok: true, act: () => removeObj(o, 'wood', 2) };
+      case 'fpost': return { label: 'Zaunpfosten abbauen (+1 Holz)', icon: 'fpost', ok: true, act: () => removeObj(o, 'wood', 1) };
+      case 'still': {
+        const w = Math.floor(o.water || 0);
+        if (w >= 1) return { label: `Destilliertes Wasser trinken (${w}/${STILL_MAX})`, icon: 'drop', ok: true, act: () => { o.water -= 1; drinkFresh('Destilliertes Wasser aus Meerwasser', 25); learn('stillSalt', 'Destillation: Beim Verdunsten steigen nur <b>Wassermoleküle</b> als Dampf auf – das gelöste <b>Salz bleibt im Topf zurück</b>. Am kühlen Deckel kondensiert der Dampf zu Süßwasser. So wird aus Meerwasser (3,5 % Salz) trinkbares Wasser.'); } };
+        return { label: `Destille arbeitet … ${Math.round(((o.water || 0) % 1) * 100)} %`, icon: 'still', ok: false, why: nearFire(o.x, o.y, 110) ? 'Das Feuer bringt das Meerwasser zum Verdunsten' : EVENTS[S.event].rain ? 'Regen: kaum Verdunstung' : 'Nur Sonne: langsam – ein Feuer daneben beschleunigt' };
+      }
       case 'gate': return null;                                              // Tor öffnet sich von selbst (E bleibt für anderes frei)
-      case 'workbench': return { label: 'An der Werkbank bauen', icon: 'workbench', ok: true, act: () => { BUI.tab = CAMP_TAB; buildMenu(); } };
+      case 'workbench': return { label: 'An der Werkbank bauen', icon: 'workbench', ok: true, act: () => { BUI.tab = BENCH_TAB; buildMenu(); } };
       case 'storage': return { label: 'Vorratskiste öffnen', icon: 'storage', ok: true, act: () => openStorage(o) };
       case 'rack': {
         if (o.done > 0) return { label: `Dörrfleisch abnehmen (+${o.done})`, icon: 'jerky', ok: true, act: () => { fixState(); inv.jerky += o.done; toast(`+${o.done} Dörrfleisch`, 'jerky', 'good'); o.done = 0; sfx('pickup'); learn('jerky', 'Trocknen konserviert: Sonne und Wind entziehen dem Fleisch Wasser. <b>Bakterien und Schimmelpilze</b> (Destruenten) brauchen Wasser – ohne Wasser verdirbt das Fleisch nicht.'); } };
@@ -8191,7 +8379,8 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   const _bioBadge = bioBadge;
   bioBadge = function (o) {
     switch (o.type) {
-      case 'fence': case 'gate': return null;
+      case 'fence': case 'gate': case 'fenceS': case 'fenceL': case 'fpost': return null;
+      case 'still': return (o.water || 0) >= 1 ? 'drop' : null;
       case 'workbench': return 'workbench';
       case 'storage': return 'storage';
       case 'rack': return o.done > 0 ? 'jerky' : o.meat > 0 ? null : 'rack';
@@ -8200,13 +8389,17 @@ body.calm #toasts .toast{transition:none;animation:none!important}
     }
     return _bioBadge.apply(this, arguments);
   };
-  Object.assign(BADGE_H, { workbench: 36, storage: 32, rack: 44, raincatch: 44, gardenbed: 22 });
-  Object.assign(HIT, { fence: [24, 24], gate: [24, 28], workbench: [22, 22], storage: [16, 20], rack: [18, 34], raincatch: [16, 34], gardenbed: [22, 14] });
-  Object.assign(SHADOW, { workbench: [18, 8], storage: [14, 7], rack: [14, 18], raincatch: [12, 16] });
+  Object.assign(BADGE_H, { workbench: 36, storage: 32, rack: 44, raincatch: 44, gardenbed: 22, still: 36 });
+  Object.assign(HIT, { fenceS: [14, 24], fenceL: [40, 24], fpost: [10, 28], still: [18, 26], fence: [24, 24], gate: [24, 28], workbench: [22, 22], storage: [16, 20], rack: [18, 34], raincatch: [16, 34], gardenbed: [22, 14] });
+  Object.assign(SHADOW, { workbench: [18, 8], storage: [14, 7], rack: [14, 18], raincatch: [12, 16], still: [16, 7] });
   const campInfo = () => { const c = campStatus(); return c.sh ? `Lager-Stufe ${c.level}/9 · ${c.closed ? 'gesichert' : c.wild ? 'außerhalb des Wolfsreviers' : 'offen'}` : 'Noch kein Unterschlupf'; };
   Object.assign(OBJINFO, {
     fence: { name: 'Holzzaun', icon: 'fence', info: 'Palisade aus angespitzten Pfählen: Wölfe kommen nicht hindurch.', dyn: campInfo },
     gate: { name: 'Zauntor', icon: 'gate', info: 'Du kannst hindurchgehen, Wölfe nicht.', dyn: campInfo },
+    fenceS: { name: 'Kurzes Zaunstück', icon: 'fenceS', info: 'Halbe Länge – schließt kleine Lücken.', dyn: campInfo },
+    fenceL: { name: 'Langes Zaunstück', icon: 'fenceL', info: 'Doppelte Länge – für lange, gerade Strecken.', dyn: campInfo },
+    fpost: { name: 'Zaunpfosten', icon: 'fpost', info: 'Eckpfosten: Bis zu 4 Zaunteile docken in jedem Winkel an.', dyn: campInfo },
+    still: { name: 'Meerwasser-Destille', icon: 'still', info: 'Verdunsten trennt Wasser vom Salz: Der Dampf kondensiert am Deckel zu Süßwasser.', dyn: o => `Süßwasser: ${Math.floor(o.water || 0)}/${STILL_MAX} Schlucke${nearFire(o.x, o.y, 110) ? ' · Feuer heizt' : ''}` },
     workbench: { name: 'Werkbank', icon: 'workbench', info: 'Hier baust du Zauntor, Vorratskiste und Regensammler.', dyn: campInfo },
     storage: { name: 'Vorratskiste', icon: 'storage', info: 'Lagert Rohstoffe und Nahrung. Fleisch in der Kiste wittern Wölfe nicht.', dyn: o => { const n = Object.values(o.items || {}).reduce((a, b) => a + b, 0); return n ? `${n} Dinge eingelagert` : 'Leer'; } },
     rack: { name: 'Trockengestell', icon: 'rack', info: 'Sonne, Wind und Rauch entziehen dem Fleisch Wasser → Dörrfleisch.', dyn: o => o.done > 0 ? `${o.done} Dörrfleisch fertig` : o.meat > 0 ? `${o.meat}× Fleisch, ${Math.round(o.dry * 100)} % trocken` : 'Leer' },
@@ -8299,9 +8492,11 @@ body.calm #toasts .toast{transition:none;animation:none!important}
   function rail(ax, ay, bx, by, col) { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineCap = 'round'; ctx.strokeStyle = OL; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = col || '#8a5a2e'; ctx.lineWidth = 3; ctx.stroke(); }
   const CAMP_DRAW = {
     fence(o) {
-      const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), pts = [-17, -8.5, 0, 8.5, 17].map(d => [o.x + c * d, o.y + s * d]).sort((a, b) => a[1] - b[1]);
-      ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 20, 6, o.a || 0, 0, Math.PI * 2); ctx.fill();
-      const e0 = [o.x - c * 19, o.y - s * 19], e1 = [o.x + c * 19, o.y + s * 19];
+      const h = fHalf(o), c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), n = Math.max(2, Math.round(2 * (h - 1) / 8.5) + 1), pts = [];
+      for (let i = 0; i < n; i++) { const d = -(h - 1) + 2 * (h - 1) * i / (n - 1); pts.push([o.x + c * d, o.y + s * d]); }
+      pts.sort((a, b) => a[1] - b[1]);
+      ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, h + 2, 6, o.a || 0, 0, Math.PI * 2); ctx.fill();
+      const e0 = [o.x - c * (h + 1), o.y - s * (h + 1)], e1 = [o.x + c * (h + 1), o.y + s * (h + 1)];
       rail(e0[0], e0[1] - 17, e1[0], e1[1] - 17);
       for (const [x, y] of pts) stake(x, y, 24 + ((x * 7 + y * 3) % 4), '#b07a45');
       rail(e0[0], e0[1] - 8, e1[0], e1[1] - 8, '#9a6a3a');
@@ -8319,6 +8514,23 @@ body.calm #toasts .toast{transition:none;animation:none!important}
       ctx.beginPath(); ctx.moveTo(A[0], A[1] - 5); ctx.lineTo(D[0], D[1] - 21); ctx.strokeStyle = '#6b4220'; ctx.lineWidth = 2; ctx.stroke();
       for (const t of [0.33, 0.66]) { ctx.beginPath(); ctx.moveTo(A[0] + (D[0] - A[0]) * t, A[1] + (D[1] - A[1]) * t - 4); ctx.lineTo(A[0] + (D[0] - A[0]) * t, A[1] + (D[1] - A[1]) * t - 22); ctx.strokeStyle = '#8a5a2e'; ctx.lineWidth = 1.3; ctx.stroke(); }
       stake(back[1][0], back[1][1], 30, '#8a5a2e');
+    },
+    fpost(o) {
+      const x = o.x, y = o.y;
+      ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.beginPath(); ctx.ellipse(x, y + 1, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - 4.5, y + 1); ctx.lineTo(x - 4.5, y - 28); ctx.lineTo(x, y - 34); ctx.lineTo(x + 4.5, y - 28); ctx.lineTo(x + 4.5, y + 1); ctx.closePath(); P(ctx, '#9a6a3a', OL, 1.8);
+      ctx.beginPath(); ctx.moveTo(x - 4.5, y - 20); ctx.lineTo(x + 4.5, y - 18); ctx.moveTo(x - 4.5, y - 11); ctx.lineTo(x + 4.5, y - 9); ctx.strokeStyle = '#d9c08a'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 1.5, y - 26); ctx.lineTo(x - 1.5, y - 3); ctx.strokeStyle = 'rgba(255,230,190,.35)'; ctx.lineWidth = 1; ctx.stroke();
+    },
+    still(o) {
+      const x = o.x, y = o.y, w = clamp((o.water || 0) / STILL_MAX, 0, 1);
+      [[-11, 0], [0, 3], [11, 0], [-7, -4], [7, -4]].forEach(([dx, dy]) => { circ(ctx, x + dx, y + dy, 4.5); P(ctx, '#9e9e9e', OL, 1.2); });
+      rrect(ctx, x - 9, y - 19, 18, 15, 4); P(ctx, '#5d6670', OL, 2);
+      poly(ctx, [x - 12, y - 19, x + 12, y - 19, x, y - 30]); P(ctx, '#b0bcc4', OL, 1.8);
+      ctx.beginPath(); ctx.moveTo(x + 7, y - 23); ctx.lineTo(x + 19, y - 13); ctx.strokeStyle = OL; ctx.lineWidth = 3.5; ctx.stroke(); ctx.strokeStyle = '#8a8f96'; ctx.lineWidth = 2; ctx.stroke();
+      rrect(ctx, x + 15, y - 13, 9, 11, 2); P(ctx, '#8b5a2b', OL, 1.5);
+      if (w > 0.02) { ctx.fillStyle = 'rgba(79,179,232,.9)'; ctx.fillRect(x + 16.5, y - 3 - 8 * w, 6, 8 * w); }
+      if (nearFire(x, y, 110) && Math.random() < 0.04 && !calm()) fx.parts.push({ x: x + 20, y: y - 12, vx: 0, vy: 30, life: 0.2, max: 1, type: 'dust', r: 1.4, col: '#9fd8ff' });
     },
     workbench(o) {
       const x = o.x, y = o.y;
@@ -8377,6 +8589,7 @@ body.calm #toasts .toast{transition:none;animation:none!important}
       }
     }
   };
+  CAMP_DRAW.fenceS = CAMP_DRAW.fence; CAMP_DRAW.fenceL = CAMP_DRAW.fence;
   for (const [t, f] of Object.entries(CAMP_DRAW)) {
     DRAW[t] = function (o) {                                                 // mit Bau-Animation (wächst aus dem Boden)
       const t0 = BANIM.get(o); if (t0 === undefined) return f(o);
@@ -8886,6 +9099,80 @@ body.calm #toasts .toast{transition:none;animation:none!important}
 
   /* ---------- Neues Spiel: Spielzeit startet bei 0 (saveExt wird ohnehin geleert) ---------- */
   SI_SAVE.onLoad(() => { base = null; });
+})();
+</script>
+<script id="treeJS">
+/* =====================================================================
+   18  BÄUME FÄLLEN & NACHWACHSEN (2.6.0)
+   Jeder Baum gibt 10 Holz, dann ist er gefällt (Baumstumpf, keine Kollision).
+   Nach 120 s Spielzeit wächst an derselben Stelle ein neuer Baum.
+   Gespeichert am Baum-Objekt: wood (Rest), felled, regrow (s), r0, w10 (Migration).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const TREE_WOOD = 10, REGROW = 120;
+  const calm = () => document.body.classList.contains('calm');
+  const FALL = new WeakMap(), GROW = new WeakMap();                         // Animationen (nicht gespeichert)
+  const fixTree = o => { if (!o.w10) { o.w10 = 1; o.wood = TREE_WOOD; } };      // neue Spiele und alte Stände: voller Baum
+  window.treeAction = function (o) {
+    fixTree(o);
+    const inv = S.inv;
+    if (o.felled) return { label: `Baumstumpf – neuer Baum in ${Math.max(1, Math.ceil(o.regrow || 0))} s`, icon: 'tree', ok: false, why: 'Hier wächst bald ein neuer Baum nach' };
+    const n = Math.min(inv.axe ? 3 : 2, o.wood);
+    return { label: `Holz sammeln (+${n}${inv.axe ? ', Steinaxt' : ''}) · Baum ${o.wood}/${TREE_WOOD}`, icon: inv.axe ? 'axe' : 'wood', ok: true, act: () => {
+      o.wood -= n; inv.wood += n; toast(`+${n} Holz`, 'wood');
+      if (o.wood <= 0) fell(o);
+    } };
+  };
+  function fell(o) {
+    o.felled = true; o.wood = 0; o.regrow = REGROW; o.r0 = o.r || o.r0 || 13; o.r = 0; FALL.set(o, gT);
+    markObs(); sfx('swing');
+    burst(o.x, o.y - 30, 'leaf', calm() ? 6 : 18); burst(o.x, o.y, 'dust', calm() ? 4 : 10);
+    toast('Der Baum ist gefällt! An dieser Stelle wächst in 2 Minuten ein neuer Baum nach.', 'tree');
+    hintOnce('treeFell', 'Jeder Baum gibt <b>10 Holz</b>, dann ist er gefällt. Nach etwa 2 Minuten wächst hier ein neuer Baum. (In Wirklichkeit dauert das Jahrzehnte: Holz ist ein nachwachsender, aber langsamer Rohstoff.)', 'tree');
+  }
+  function regrow(o) {
+    const p = S.player, r = o.r0 || 13;
+    if (dist(p.x, p.y, o.x, o.y) < r + PLAYER_PAD + 4) { o.regrow = 2; return; }   // nicht im Spieler wachsen
+    o.felled = false; o.r = r; o.wood = TREE_WOOD; o.regrow = 0; GROW.set(o, gT);
+    markObs();
+    if (dist(p.x, p.y, o.x, o.y) < 600) { burst(o.x, o.y - 20, 'leaf', calm() ? 4 : 12); sfx('build'); }
+  }
+  let felled = [], scanT = 99;
+  const _updateWorld = updateWorld;
+  updateWorld = function (dt) {
+    _updateWorld.apply(this, arguments);
+    scanT += dt;
+    if (scanT > 1) { scanT = 0; felled = []; for (const o of objects) if (o.type === 'tree') { fixTree(o); if (o.felled) felled.push(o); } }
+    for (const o of felled) if (o.felled) { o.regrow = (o.regrow || 0) - dt; if (o.regrow <= 0) regrow(o); }
+  };
+  const _drawTree = DRAW.tree;
+  DRAW.tree = function (o) {
+    if (o.felled) {
+      const x = o.x, y = o.y, k = o.size || 1, left = clamp(1 - (o.regrow || 0) / REGROW, 0, 1);
+      if (FALL.has(o) && gT - FALL.get(o) < 0.7 && gT >= FALL.get(o)) {                       // Baum kippt um
+        const t = (gT - FALL.get(o)) / 0.7; ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(x, y); ctx.rotate(t * 1.4); ctx.translate(-x, -y); _drawTree.call(this, o); ctx.restore();
+      }
+      ctx.fillStyle = 'rgba(40,30,15,.28)'; ctx.beginPath(); ctx.ellipse(x, y + 1, 11 * k, 4.5 * k, 0, 0, Math.PI * 2); ctx.fill();
+      rrect(ctx, x - 7 * k, y - 9 * k, 14 * k, 10 * k, 2); P(ctx, '#7a4f28', OL, 1.8);
+      ctx.beginPath(); ctx.ellipse(x, y - 9 * k, 7 * k, 3 * k, 0, 0, Math.PI * 2); P(ctx, '#d9b07a', OL, 1.5);
+      ctx.beginPath(); ctx.ellipse(x, y - 9 * k, 3.5 * k, 1.4 * k, 0, 0, Math.PI * 2); ctx.strokeStyle = '#a8743f'; ctx.lineWidth = 1; ctx.stroke();
+      if (left > 0.15) {                                                       // junger Trieb wächst heran
+        const h = 4 + left * 16, sx = x + 9 * k;
+        ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(sx, y - h); ctx.strokeStyle = '#4e7a2a'; ctx.lineWidth = 1.6; ctx.stroke();
+        for (let i = 0; i < 1 + Math.floor(left * 3); i++) { ctx.beginPath(); ctx.ellipse(sx + (i % 2 ? 3 : -3), y - h + 2 + i * 3, 3.2, 1.8, i % 2 ? 0.5 : -0.5, 0, Math.PI * 2); P(ctx, '#66bb6a', OL, 0.8); }
+      }
+      return;
+    }
+    if (GROW.has(o)) {                                               // neuer Baum wächst in die Höhe
+      const t = (gT - GROW.get(o)) / (calm() ? 0.4 : 1.1);
+      if (t < 1) { const sc = easeBack(clamp(t, 0, 1)); ctx.save(); ctx.translate(o.x, o.y); ctx.scale(0.6 + 0.4 * Math.min(1, sc), Math.max(0.05, sc)); ctx.translate(-o.x, -o.y); _drawTree.call(this, o); ctx.restore(); return; }
+      GROW.delete(o);
+    }
+    return _drawTree.apply(this, arguments);
+  };
+  const ti = OBJINFO.tree;
+  if (ti) ti.dyn = o => { fixTree(o); return o.felled ? `Gefällt – neuer Baum in ${Math.max(1, Math.ceil(o.regrow || 0))} s` : `Holz: ${o.wood}/${TREE_WOOD} (E)`; };
 })();
 </script>
 </body>
